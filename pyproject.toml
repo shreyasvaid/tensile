@@ -2,7 +2,7 @@
 name = "tensile"
 version = "0.1.0"
 description = "Graph-based risk analysis for large C codebases"
-authors = ["Your Name <you@example.com>"]
+authors = ["Shreyas Vaid"]
 license = "MIT"
 readme = "README.md"
 packages = [{ include = "tensile", from = "src" }]

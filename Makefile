@@ -18,7 +18,7 @@ format:
 	poetry run black src tests
 
 lint:
-	poetry run ruff src tests
+	poetry run ruff check src tests
 
 clean:
 	rm -rf __pycache__ .pytest_cache .ruff_cache
