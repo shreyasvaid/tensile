@@ -56,7 +56,7 @@ def extract_file_history(
       h_recent_churn
       h_recent_commits
     """
-    cfg = GitHistoryConfig()
+    cfg = cfg or GitHistoryConfig()
     repo_root = repo_root.resolve()
     T = _parse_asof(asof)
 
@@ -70,7 +70,7 @@ def extract_file_history(
                 [
                     "log",
                     "--follow",
-                    f"--until={asof} 23:59:59",
+                    f"--until={asof} 23:59:59 +0000",
                     "--format=%an|%at",
                     "--",
                     f,
@@ -107,7 +107,7 @@ def extract_file_history(
                     [
                         "log",
                         "--follow",
-                        f"--until={asof} 23:59:59",
+                        f"--until={asof} 23:59:59 +0000",
                         "--pretty=%at",
                         "--numstat",
                         "--",

@@ -28,6 +28,34 @@ def _parse_day(s: str) -> datetime:
     return datetime.strptime(s, "%Y-%m-%d").replace(tzinfo=timezone.utc)
 
 
+def latest_commit_time(repo_root: Path) -> datetime | None:
+    """Commit time of HEAD (UTC), or None if it cannot be determined."""
+    try:
+        out = _run_git(repo_root, ["log", "-1", "--format=%ct", "HEAD"]).strip()
+    except Exception:
+        return None
+    if not out.isdigit():
+        return None
+    return datetime.fromtimestamp(int(out), tz=timezone.utc)
+
+
+def effective_horizon_days(
+    asof: str, horizon_days: int, latest_commit: datetime | None
+) -> float | None:
+    """
+    How many days of the label window (T, T+Δ] the repo history actually covers.
+
+    Returns None if the latest commit is unknown. A value below `horizon_days`
+    means labels are truncated: files can't be labeled positive for fixes that
+    haven't happened in this checkout yet.
+    """
+    if latest_commit is None:
+        return None
+    window_start = _parse_day(asof) + timedelta(days=1)  # end of day T; T is exclusive
+    covered = (latest_commit - window_start).total_seconds() / 86400
+    return float(max(0.0, min(float(horizon_days), covered)))
+
+
 def build_bugfix_labels(
     repo_root: Path,
     files: Iterable[str],
@@ -37,7 +65,10 @@ def build_bugfix_labels(
 ) -> pd.DataFrame:
     """
     Label file u as 1 if it is modified by a bug-fix commit in (T, T+Δ], else 0.
-    T = asof date (YYYY-MM-DD), Δ = horizon_days.
+    T = asof date (YYYY-MM-DD), Δ = horizon_days, in whole UTC days.
+
+    The window starts after the end of day T, because history features include
+    all of day T; a commit on day T must not be both a feature and a label.
     """
     repo_root = repo_root.resolve()
     T = _parse_day(asof)
@@ -49,8 +80,8 @@ def build_bugfix_labels(
         repo_root,
         [
             "log",
-            f"--after={asof} 00:00:00",
-            f"--before={end.strftime('%Y-%m-%d')} 23:59:59",
+            f"--after={asof} 23:59:59 +0000",
+            f"--before={end.strftime('%Y-%m-%d')} 23:59:59 +0000",
             "--format=%H|%s",
         ],
     ).strip()
@@ -88,5 +119,8 @@ def build_bugfix_labels(
     df.attrs["bugfix_commit_count"] = len(bugfix_shas)
     df.attrs["horizon_days"] = horizon_days
     df.attrs["asof"] = asof
+    df.attrs["effective_horizon_days"] = effective_horizon_days(
+        asof, horizon_days, latest_commit_time(repo_root)
+    )
 
     return df

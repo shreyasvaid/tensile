@@ -20,6 +20,28 @@ from tensile.risk.train import save_model, train_logreg
 
 app = typer.Typer(help="TENSILE: Graph-based risk analysis for large C codebases")
 
+# Bump when a change makes previously cached artifacts incompatible
+# (new feature columns, different label window, etc.).
+PIPELINE_VERSION = 2
+
+
+def _cache_mismatch(run_meta_path: Path, run_params: dict) -> str | None:
+    """
+    Explain why cached artifacts can't be reused for `run_params`, or return None
+    if they can. Artifacts with no run record are treated as unknown, not reusable.
+    """
+    if not run_meta_path.exists():
+        cache_dir = run_meta_path.parent
+        if cache_dir.exists() and any(cache_dir.iterdir()):
+            return "no record of the settings used"
+        return None
+    try:
+        saved = json.loads(run_meta_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return "unreadable run record"
+    diffs = [f"{k}: {saved.get(k)!r} -> {v!r}" for k, v in run_params.items() if saved.get(k) != v]
+    return ", ".join(diffs) or None
+
 
 @app.command("build-graph")
 def build_graph(repo: str):
@@ -190,6 +212,15 @@ def label(
     typer.echo(f"Wrote labels: {ap.labels_csv}")
     typer.echo(f"   Positive rate: {rate:.3f} ({int(df['y_bugfix_next'].sum())}/{len(df)})")
 
+    eff = df.attrs.get("effective_horizon_days")
+    if eff is None:
+        typer.echo("⚠️  Could not determine the repo's latest commit; label window unchecked.")
+    elif eff < horizon_days:
+        typer.echo(
+            f"⚠️  Repo history covers only {eff:.0f} of the {horizon_days} label days after "
+            f"{asof}. Labels are truncated; pull newer history or use an earlier --asof."
+        )
+
 
 @app.command("join-labels")
 def join_labels():
@@ -348,6 +379,23 @@ def analyze(
 
     ap = artifact_paths(Path.cwd())
 
+    run_params = {
+        "repo": str(repo_root),
+        "asof": asof,
+        "horizon_days": horizon_days,
+        "half_life_days": half_life_days,
+        "pipeline_version": PIPELINE_VERSION,
+    }
+    if not force:
+        reason = _cache_mismatch(ap.run_meta_json, run_params)
+        if reason:
+            typer.echo(f"↻ Cache was built for different settings ({reason}); recomputing.")
+            force = True
+    if force:
+        # Drop the old run record first so an interrupted run can't leave
+        # mixed artifacts that look like they belong to the previous settings.
+        ap.run_meta_json.unlink(missing_ok=True)
+
     # 1) Graph
     if force or not ap.graph_json.exists():
         build_graph(str(repo_root))
@@ -391,10 +439,7 @@ def analyze(
 
     (ap.cache_dir).mkdir(parents=True, exist_ok=True)
     ap.run_meta_json.write_text(
-        json.dumps(
-            {"repo": str(repo_root), "asof": asof, "horizon_days": horizon_days},
-            indent=2,
-        ),
+        json.dumps(run_params, indent=2),
         encoding="utf-8",
     )
 
