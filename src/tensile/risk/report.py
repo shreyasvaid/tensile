@@ -11,7 +11,7 @@ def rank_files(dataset_labeled_csv: Path, model_path: Path) -> pd.DataFrame:
     df = pd.read_csv(dataset_labeled_csv)
     model, feat_cols = load_model(model_path)
 
-    X = df[feat_cols].astype(float).to_numpy()
+    X = df.reindex(columns=feat_cols, fill_value=0).astype(float).to_numpy()
     scores = model.predict_proba(X)[:, 1]
     df = df.copy()
     df["risk_score"] = scores

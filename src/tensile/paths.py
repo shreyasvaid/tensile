@@ -3,6 +3,48 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+TRAIN = "train"
+TEST = "test"
+
+
+@dataclass(frozen=True)
+class SnapshotPaths:
+    """Artifacts for one as-of date: features describe the code at that date."""
+
+    dir: Path
+
+    @property
+    def graph_json(self) -> Path:
+        return self.dir / "graph.json"
+
+    @property
+    def metrics_csv(self) -> Path:
+        return self.dir / "metrics.csv"
+
+    @property
+    def history_csv(self) -> Path:
+        return self.dir / "history.csv"
+
+    @property
+    def code_stats_csv(self) -> Path:
+        return self.dir / "code_stats.csv"
+
+    @property
+    def dataset_csv(self) -> Path:
+        return self.dir / "dataset.csv"
+
+    @property
+    def labels_csv(self) -> Path:
+        return self.dir / "labels.csv"
+
+    @property
+    def dataset_labeled_csv(self) -> Path:
+        return self.dir / "dataset_labeled.csv"
+
+    @property
+    def meta_json(self) -> Path:
+        return self.dir / "snapshot.json"
+
 
 @dataclass(frozen=True)
 class ArtifactPaths:
@@ -12,33 +54,8 @@ class ArtifactPaths:
     def cache_dir(self) -> Path:
         return self.root / "data" / "cache"
 
-    @property
-    def graph_json(self) -> Path:
-        return self.cache_dir / "graph.json"
-
-    @property
-    def metrics_csv(self) -> Path:
-        return self.cache_dir / "metrics.csv"
-
-    @property
-    def history_csv(self) -> Path:
-        return self.cache_dir / "history.csv"
-
-    @property
-    def code_stats_csv(self) -> Path:
-        return self.cache_dir / "code_stats.csv"
-
-    @property
-    def dataset_csv(self) -> Path:
-        return self.cache_dir / "dataset.csv"
-
-    @property
-    def labels_csv(self) -> Path:
-        return self.cache_dir / "labels.csv"
-
-    @property
-    def dataset_labeled_csv(self) -> Path:
-        return self.cache_dir / "dataset_labeled.csv"
+    def snapshot(self, name: str) -> SnapshotPaths:
+        return SnapshotPaths(self.cache_dir / name)
 
     @property
     def model_path(self) -> Path:

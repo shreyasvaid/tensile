@@ -11,8 +11,15 @@ from tensile.risk.train import LABEL_COL, load_model
 
 
 def precision_at_k(y_true: np.ndarray, scores: np.ndarray, k: int) -> float:
-    idx = np.argsort(-scores)[:k]
+    idx = np.argsort(-scores, kind="stable")[:k]
     return float(y_true[idx].mean()) if k > 0 else 0.0
+
+
+def _auc(y: np.ndarray, scores: np.ndarray) -> float | None:
+    """ROC-AUC, or None when only one class is present (it is undefined then)."""
+    if len(np.unique(y)) < 2:
+        return None
+    return float(roc_auc_score(y, scores))
 
 
 def evaluate(
@@ -20,6 +27,7 @@ def evaluate(
     model_path: Path,
     out_json: Path,
     ks: list[int] | None = None,
+    extra: dict | None = None,
 ) -> dict:
     if ks is None:
         ks = [10, 20, 50]
@@ -27,7 +35,7 @@ def evaluate(
     y = df[LABEL_COL].astype(int).to_numpy()
 
     model, feat_cols = load_model(model_path)
-    X = df[feat_cols].astype(float).to_numpy()
+    X = df.reindex(columns=feat_cols, fill_value=0).astype(float).to_numpy()
     scores = model.predict_proba(X)[:, 1]
 
     # Baselines
@@ -44,23 +52,17 @@ def evaluate(
         "ks": ks,
         "model": {},
         "baselines": {},
+        **(extra or {}),
     }
 
     # ROC-AUC can be unstable with very small positives but still useful
-    try:
-        results["model"]["roc_auc"] = float(roc_auc_score(y, scores))
-    except Exception:
-        results["model"]["roc_auc"] = None
+    results["model"]["roc_auc"] = _auc(y, scores)
 
     results["model"]["precision_at_k"] = {str(k): precision_at_k(y, scores, k) for k in ks}
 
     for name, b in baselines.items():
-        try:
-            auc = float(roc_auc_score(y, b))
-        except Exception:
-            auc = None
         results["baselines"][name] = {
-            "roc_auc": auc,
+            "roc_auc": _auc(y, b),
             "precision_at_k": {str(k): precision_at_k(y, b, k) for k in ks},
         }
 

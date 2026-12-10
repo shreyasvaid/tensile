@@ -55,6 +55,15 @@ Optional enhancement:
 
 ---
 
+### Point-in-Time Rule
+
+Every feature for as-of date `T` uses only information available at `T`:
+- Graph and code features are computed from the source tree of the last
+  commit at or before the end of day `T` (UTC), exported from Git
+- History features use commits up to the end of day `T` (UTC)
+
+---
+
 ### History Features (as-of time T)
 - Commit count
 - Author count
@@ -62,6 +71,7 @@ Optional enhancement:
 - Total churn
 - Days since last modification
 - Recency-weighted churn (exponential decay)
+- No-history flag (file had no commits before `T`)
 
 ---
 
@@ -79,24 +89,47 @@ Optional enhancement:
 For an as-of date `T` and horizon `Δ`:
 
 - A file is labeled **1 (risky)** if it is modified by any
-  bug-fix commit in `(T, T + Δ]`
+  bug-fix commit in `(T, T + Δ]`, in whole UTC days (day `T` itself is
+  history, not label)
 - Bug-fix commits are identified via message heuristics
   (e.g., `fix`, `bug`, `crash`, `leak`, `regression`)
+- If the repo history ends before `T + Δ`, the labels are truncated and
+  TENSILE reports how many days were actually covered
 
 ---
 
-## 5. Outputs
+## 5. Evaluation
 
-- Dependency graph (`graph.json`)
-- Feature table (`features.csv`)
-- Labeled dataset (`dataset.csv`)
-- Trained model artifact
-- Ranked risk report
-- Per-file risk explanations
+Out-of-time, for test date `T` and horizon `Δ`:
+
+- **Train snapshot** at `T_train ≤ T − Δ` (default `T − Δ`): features at
+  `T_train`, labels from `(T_train, T_train + Δ]`, which ends by `T`
+- **Test snapshot** at `T`: features at `T`, labels from `(T, T + Δ]`
+- The model is fit on the train snapshot only and evaluated on the test
+  snapshot with ROC-AUC and Precision@K, against single-feature baselines
+  (recent churn, LOC, PageRank)
 
 ---
 
-## 6. Non-Goals
+## 6. Outputs
+
+Per snapshot (`data/cache/train/`, `data/cache/test/`):
+- Dependency graph (`graph.json`) and graph metrics (`metrics.csv`)
+- History and code features (`history.csv`, `code_stats.csv`)
+- Feature table (`dataset.csv`)
+- Labels and labeled dataset (`labels.csv`, `dataset_labeled.csv`)
+- Snapshot metadata (`snapshot.json`)
+
+Per run (`data/cache/`):
+- Trained model (`model.joblib`)
+- Held-out evaluation (`eval.json`)
+- Ranked risk report (`report.md`)
+- Per-file risk explanations (`tensile explain`)
+- Optional JSON export for visualizations (`tensile export-json`)
+
+---
+
+## 7. Non-Goals
 
 - Full C semantic correctness
 - Compilation or build-system integration

@@ -29,7 +29,7 @@ def explain_file(
     model, feat_cols = load_model(model_path)
 
     row = df[df[ID_COL] == file].iloc[0]
-    x = row[feat_cols].astype(float).to_numpy().reshape(1, -1)
+    x = row.reindex(feat_cols).fillna(0).astype(float).to_numpy().reshape(1, -1)
 
     # Score
     score = float(model.predict_proba(x)[0, 1])

@@ -2,9 +2,6 @@
 
 from __future__ import annotations
 
-import os
-import shutil
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -12,39 +9,17 @@ import pytest
 from tensile.history.git_mine import extract_file_history
 from tensile.history.labels import build_bugfix_labels
 
-pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="git not installed")
-
-
-def _commit(repo: Path, path: str, msg: str, when: str) -> None:
-    f = repo / path
-    f.parent.mkdir(parents=True, exist_ok=True)
-    with f.open("a") as fh:
-        fh.write(f"// {msg}\n")
-    env = {
-        **os.environ,
-        "GIT_AUTHOR_DATE": when,
-        "GIT_COMMITTER_DATE": when,
-        "TZ": "America/Los_Angeles",  # make sure local time zone doesn't leak in
-    }
-    subprocess.run(["git", "-C", str(repo), "add", path], check=True, env=env)
-    subprocess.run(["git", "-C", str(repo), "commit", "-q", "-m", msg], check=True, env=env)
-
 
 @pytest.fixture
-def repo(tmp_path: Path) -> Path:
-    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
-    subprocess.run(["git", "-C", str(tmp_path), "config", "user.name", "t"], check=True)
-    subprocess.run(
-        ["git", "-C", str(tmp_path), "config", "user.email", "t@example.com"], check=True
-    )
-    subprocess.run(["git", "-C", str(tmp_path), "config", "commit.gpgsign", "false"], check=True)
-    _commit(tmp_path, "a.c", "init a", "2025-01-01T12:00:00+0000")
-    _commit(tmp_path, "b.c", "init b", "2025-01-01T12:00:00+0000")
+def repo(git_repo) -> Path:
+    repo, commit = git_repo
+    commit("a.c", "init a", "2025-01-01T12:00:00+0000")
+    commit("b.c", "init b", "2025-01-01T12:00:00+0000")
     # Late on the as-of day (UTC): belongs to history, must not become a label.
-    _commit(tmp_path, "a.c", "fix crash in a", "2025-01-10T23:30:00+0000")
+    commit("a.c", "fix crash in a", "2025-01-10T23:30:00+0000")
     # Next day: inside the label window.
-    _commit(tmp_path, "b.c", "fix leak in b", "2025-01-11T00:30:00+0000")
-    return tmp_path
+    commit("b.c", "fix leak in b", "2025-01-11T00:30:00+0000")
+    return repo
 
 
 def test_asof_day_commit_is_history_not_label(repo: Path) -> None:
@@ -61,3 +36,18 @@ def test_labels_report_truncated_horizon(repo: Path) -> None:
     lab = build_bugfix_labels(repo, ["a.c"], asof="2025-01-10", horizon_days=30)
     # Latest commit is 30 minutes into the window's first day.
     assert lab.attrs["effective_horizon_days"] == pytest.approx(1 / 48)
+
+
+def test_history_and_labels_from_repo_subdirectory(git_repo) -> None:
+    repo, commit = git_repo
+    commit("lib/x.c", "add x", "2025-01-01T12:00:00+0000")
+    commit("lib/x.c", "grow x", "2025-01-05T12:00:00+0000")
+    commit("lib/x.c", "fix bug in x", "2025-01-20T12:00:00+0000")
+    sub = repo / "lib"
+
+    hist = extract_file_history(sub, ["x.c"], asof="2025-01-10").iloc[0]
+    assert hist["h_commit_count"] == 2
+    assert hist["h_loc_added"] == 2  # numstat paths matched despite the subdirectory
+
+    lab = build_bugfix_labels(sub, ["x.c"], asof="2025-01-10", horizon_days=30)
+    assert lab["y_bugfix_next"].tolist() == [1]

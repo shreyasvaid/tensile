@@ -28,6 +28,12 @@ def train_logreg(dataset_labeled_csv: Path) -> TrainResult:
     feature_cols = [c for c in df.columns if c not in DROP_COLS]
     X = df[feature_cols].astype(float).to_numpy()
     y = df[LABEL_COL].astype(int).to_numpy()
+    if len(set(y.tolist())) < 2:
+        raise ValueError(
+            f"Training labels are all {int(y[0]) if len(y) else 0}: the model needs both "
+            "files with and without bug fixes in the training window. "
+            "Use an earlier training date or a longer horizon."
+        )
 
     # Class imbalance handling: balanced weights is a strong default
     model = Pipeline(

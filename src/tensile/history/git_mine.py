@@ -110,6 +110,7 @@ def extract_file_history(
                         f"--until={asof} 23:59:59 +0000",
                         "--pretty=%at",
                         "--numstat",
+                        "--relative",  # paths relative to repo_root, like `f`
                         "--",
                         f,
                     ],

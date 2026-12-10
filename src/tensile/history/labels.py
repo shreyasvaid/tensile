@@ -100,7 +100,9 @@ def build_bugfix_labels(
     # For each bugfix commit, list touched files
     for sha in bugfix_shas:
         try:
-            out = _run_git(repo_root, ["show", "--name-only", "--pretty=format:", sha]).strip()
+            out = _run_git(
+                repo_root, ["show", "--name-only", "--relative", "--pretty=format:", sha]
+            ).strip()
         except Exception:
             continue
         for p in out.splitlines():
