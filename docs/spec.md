@@ -73,6 +73,11 @@ Every feature for as-of date `T` uses only information available at `T`:
 - Recency-weighted churn (exponential decay)
 - No-history flag (file had no commits before `T`)
 
+History is read once per repo with `git log --no-merges -M --numstat`.
+Renames are followed back from each file's name at `T`, and lines changed
+under an earlier name count toward the file. Copies are not followed, and
+merge commits are not counted.
+
 ---
 
 ### Code Features
@@ -105,6 +110,11 @@ Out-of-time, for test date `T` and horizon `Δ`:
 - **Train snapshot** at `T_train ≤ T − Δ` (default `T − Δ`): features at
   `T_train`, labels from `(T_train, T_train + Δ]`, which ends by `T`
 - **Test snapshot** at `T`: features at `T`, labels from `(T, T + Δ]`
+
+A backtest (`tensile backtest`) repeats this at many test dates. Each window
+reports ROC-AUC and Precision@K for the model and every baseline, plus a
+learned baseline (the same model given only recent churn and LOC), with 95%
+paired-bootstrap intervals over files for the model-minus-baseline difference.
 - The model is fit on the train snapshot only and evaluated on the test
   snapshot with ROC-AUC and Precision@K, against single-feature baselines
   (recent churn, LOC, PageRank)
