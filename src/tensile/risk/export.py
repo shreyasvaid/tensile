@@ -13,7 +13,10 @@ from tensile.risk.explain import contributions
 from tensile.risk.train import ID_COL, LABEL_COL, load_bundle
 
 # Plain-language reasons, keyed by feature column. A file's tags are the
-# features pushing its score up the most.
+# features pushing its score up the most. WHY describes a value above the
+# training median; WHY_LOW a value below it (a feature can raise risk from
+# either side, e.g. a recent last change). Without a WHY_LOW entry, a
+# below-median feature is not given as a reason.
 WHY = {
     "c_loc": "large file",
     "c_ptr_tokens_per_loc": "pointer-dense",
@@ -35,7 +38,7 @@ WHY = {
     "h_loc_deleted": "lines deleted",
     "h_loc_churn": "high churn",
     "h_days_since_last_change": "long since last change",
-    "h_file_age_days": "file age",
+    "h_file_age_days": "old file",
     "h_recent_churn": "recent churn",
     "h_recent_commits": "recent commits",
     "h_commits_recent": "changed in the last 90 days",
@@ -46,6 +49,12 @@ WHY = {
     "h_minor_authors": "many occasional authors",
     "h_cochange_partners": "changes together with many files",
     "h_no_history": "no history before the as-of date",
+}
+WHY_LOW = {
+    "h_days_since_last_change": "changed recently",
+    "h_file_age_days": "new file",
+    "h_top_author_share": "no dominant author",
+    "c_loc": "small file",
 }
 
 
@@ -67,11 +76,20 @@ def export_json(
     risk = model.predict_proba(X)[:, 1]
 
     contrib = contributions(bundle, X)  # same measure as `explain`
+    reference = bundle.get("reference") or {}
     order = np.argsort(-contrib, axis=1, kind="stable")
 
     nodes = []
     for i, row in enumerate(df.itertuples(index=False)):
-        why = [WHY.get(feat_cols[j], feat_cols[j]) for j in order[i] if contrib[i, j] > 0][:n_why]
+        why = []
+        for j in order[i]:
+            if contrib[i, j] <= 0 or len(why) == n_why:
+                break
+            f = feat_cols[j]
+            above = X[i, j] >= reference.get(f, 0.0)
+            label = WHY.get(f, f) if above else WHY_LOW.get(f)
+            if label:
+                why.append(label)
         nodes.append(
             {
                 "id": getattr(row, ID_COL),
