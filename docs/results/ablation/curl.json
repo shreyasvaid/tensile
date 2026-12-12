@@ -1,0 +1,2044 @@
+{
+  "repo": "/Users/shreyasvaid/personal/Tensile/bench-repos/curl",
+  "repo_head": "2026-12-11T23:43:35+00:00",
+  "generated": "2026-12-12",
+  "horizon_days": 180,
+  "step_days": 90,
+  "half_life_days": 30.0,
+  "select_until": "2024-06-09",
+  "n_windows": 9,
+  "scorers": [
+    "logreg_log@3",
+    "logreg_log@3:-g_",
+    "logreg_log@3:-c_",
+    "logreg_log@3:-g_,c_",
+    "logreg_log@3:-h_bugfix,h_recent_bugfixes",
+    "logreg_log@3:-h_top_author,h_minor_authors",
+    "logreg_log@3:-h_cochange",
+    "logreg_log@3:-h_",
+    "logreg_log@3:+h_recent_churn,c_loc"
+  ],
+  "compare_to": [
+    "logreg_log@3:+h_recent_churn,c_loc"
+  ],
+  "metrics": [
+    "roc_auc",
+    "auc_given_change",
+    "p@10",
+    "p@20",
+    "p@50"
+  ],
+  "n_boot": 300,
+  "summary": {
+    "all": {
+      "logreg_log@3": {
+        "roc_auc": {
+          "mean": 0.8322405284626672,
+          "sd": 0.04207790428917825,
+          "n": 9
+        },
+        "auc_given_change": {
+          "mean": 0.7614319671837962,
+          "sd": 0.055895632560101556,
+          "n": 9
+        },
+        "p@10": {
+          "mean": 0.9444444444444444,
+          "sd": 0.07264831572567787,
+          "n": 9
+        },
+        "p@20": {
+          "mean": 0.9166666666666666,
+          "sd": 0.049999999999999996,
+          "n": 9
+        },
+        "p@50": {
+          "mean": 0.7711111111111112,
+          "sd": 0.09116529554118229,
+          "n": 9
+        }
+      },
+      "logreg_log@3:-g_": {
+        "roc_auc": {
+          "mean": 0.8320924942118595,
+          "sd": 0.0387537022654461,
+          "n": 9
+        },
+        "auc_given_change": {
+          "mean": 0.7616901858872175,
+          "sd": 0.055526146323002554,
+          "n": 9
+        },
+        "p@10": {
+          "mean": 0.9444444444444444,
+          "sd": 0.07264831572567787,
+          "n": 9
+        },
+        "p@20": {
+          "mean": 0.9277777777777777,
+          "sd": 0.050689687752485155,
+          "n": 9
+        },
+        "p@50": {
+          "mean": 0.7911111111111111,
+          "sd": 0.09279607271383367,
+          "n": 9
+        }
+      },
+      "logreg_log@3:-c_": {
+        "roc_auc": {
+          "mean": 0.8357225952206311,
+          "sd": 0.051622368611821304,
+          "n": 9
+        },
+        "auc_given_change": {
+          "mean": 0.7651823603685625,
+          "sd": 0.06769844842331,
+          "n": 9
+        },
+        "p@10": {
+          "mean": 0.9555555555555555,
+          "sd": 0.05270462766947298,
+          "n": 9
+        },
+        "p@20": {
+          "mean": 0.9166666666666666,
+          "sd": 0.035355339059327355,
+          "n": 9
+        },
+        "p@50": {
+          "mean": 0.8000000000000002,
+          "sd": 0.08831760866327847,
+          "n": 9
+        }
+      },
+      "logreg_log@3:-g_,c_": {
+        "roc_auc": {
+          "mean": 0.8347454161077252,
+          "sd": 0.04885036888166529,
+          "n": 9
+        },
+        "auc_given_change": {
+          "mean": 0.7640921978537814,
+          "sd": 0.0658840740839077,
+          "n": 9
+        },
+        "p@10": {
+          "mean": 0.9666666666666666,
+          "sd": 0.04999999999999999,
+          "n": 9
+        },
+        "p@20": {
+          "mean": 0.9277777777777777,
+          "sd": 0.04409585518440983,
+          "n": 9
+        },
+        "p@50": {
+          "mean": 0.7977777777777778,
+          "sd": 0.09243616415908033,
+          "n": 9
+        }
+      },
+      "logreg_log@3:-h_bugfix,h_recent_bugfixes": {
+        "roc_auc": {
+          "mean": 0.8335143337561887,
+          "sd": 0.04394314575010551,
+          "n": 9
+        },
+        "auc_given_change": {
+          "mean": 0.7624841852823214,
+          "sd": 0.058430006174103856,
+          "n": 9
+        },
+        "p@10": {
+          "mean": 0.9333333333333333,
+          "sd": 0.07071067811865474,
+          "n": 9
+        },
+        "p@20": {
+          "mean": 0.8944444444444445,
+          "sd": 0.07682953714410738,
+          "n": 9
+        },
+        "p@50": {
+          "mean": 0.7822222222222223,
+          "sd": 0.09510228411791403,
+          "n": 9
+        }
+      },
+      "logreg_log@3:-h_top_author,h_minor_authors": {
+        "roc_auc": {
+          "mean": 0.8327385308604485,
+          "sd": 0.041171572466812835,
+          "n": 9
+        },
+        "auc_given_change": {
+          "mean": 0.7605475764083883,
+          "sd": 0.055365543303568174,
+          "n": 9
+        },
+        "p@10": {
+          "mean": 0.9333333333333333,
+          "sd": 0.07071067811865474,
+          "n": 9
+        },
+        "p@20": {
+          "mean": 0.9055555555555556,
+          "sd": 0.058333333333333307,
+          "n": 9
+        },
+        "p@50": {
+          "mean": 0.7755555555555556,
+          "sd": 0.08110350040397628,
+          "n": 9
+        }
+      },
+      "logreg_log@3:-h_cochange": {
+        "roc_auc": {
+          "mean": 0.8332449622283333,
+          "sd": 0.0416044293182788,
+          "n": 9
+        },
+        "auc_given_change": {
+          "mean": 0.761891096179268,
+          "sd": 0.05572302990011087,
+          "n": 9
+        },
+        "p@10": {
+          "mean": 0.9444444444444444,
+          "sd": 0.07264831572567787,
+          "n": 9
+        },
+        "p@20": {
+          "mean": 0.911111111111111,
+          "sd": 0.0485912657903775,
+          "n": 9
+        },
+        "p@50": {
+          "mean": 0.7733333333333333,
+          "sd": 0.09219544457292887,
+          "n": 9
+        }
+      },
+      "logreg_log@3:-h_": {
+        "roc_auc": {
+          "mean": 0.8377719358440426,
+          "sd": 0.03785148266396843,
+          "n": 9
+        },
+        "auc_given_change": {
+          "mean": 0.7659443766070994,
+          "sd": 0.054388284748728526,
+          "n": 9
+        },
+        "p@10": {
+          "mean": 0.9222222222222223,
+          "sd": 0.04409585518440983,
+          "n": 9
+        },
+        "p@20": {
+          "mean": 0.8944444444444444,
+          "sd": 0.05270462766947297,
+          "n": 9
+        },
+        "p@50": {
+          "mean": 0.791111111111111,
+          "sd": 0.10728984626287386,
+          "n": 9
+        }
+      },
+      "logreg_log@3:+h_recent_churn,c_loc": {
+        "roc_auc": {
+          "mean": 0.8486612813551064,
+          "sd": 0.040429596410968556,
+          "n": 9
+        },
+        "auc_given_change": {
+          "mean": 0.7759749619000096,
+          "sd": 0.05880178209282241,
+          "n": 9
+        },
+        "p@10": {
+          "mean": 0.9777777777777779,
+          "sd": 0.04409585518440983,
+          "n": 9
+        },
+        "p@20": {
+          "mean": 0.9166666666666666,
+          "sd": 0.049999999999999996,
+          "n": 9
+        },
+        "p@50": {
+          "mean": 0.8088888888888889,
+          "sd": 0.091712109947984,
+          "n": 9
+        }
+      }
+    },
+    "select": {
+      "logreg_log@3": {
+        "roc_auc": {
+          "mean": 0.8226853295310559,
+          "sd": 0.04465447008167565,
+          "n": 5
+        },
+        "auc_given_change": {
+          "mean": 0.7427340636299238,
+          "sd": 0.05804089961783332,
+          "n": 5
+        },
+        "p@10": {
+          "mean": 0.9400000000000001,
+          "sd": 0.08944271909999157,
+          "n": 5
+        },
+        "p@20": {
+          "mean": 0.9,
+          "sd": 0.04999999999999999,
+          "n": 5
+        },
+        "p@50": {
+          "mean": 0.708,
+          "sd": 0.017888543819998288,
+          "n": 5
+        }
+      },
+      "logreg_log@3:-g_": {
+        "roc_auc": {
+          "mean": 0.8225284197896379,
+          "sd": 0.04203858095322293,
+          "n": 5
+        },
+        "auc_given_change": {
+          "mean": 0.7421303619763399,
+          "sd": 0.05846119085975712,
+          "n": 5
+        },
+        "p@10": {
+          "mean": 0.9400000000000001,
+          "sd": 0.08944271909999157,
+          "n": 5
+        },
+        "p@20": {
+          "mean": 0.9,
+          "sd": 0.03535533905932737,
+          "n": 5
+        },
+        "p@50": {
+          "mean": 0.7280000000000001,
+          "sd": 0.030331501776206186,
+          "n": 5
+        }
+      },
+      "logreg_log@3:-c_": {
+        "roc_auc": {
+          "mean": 0.8275519791207927,
+          "sd": 0.05187828082246505,
+          "n": 5
+        },
+        "auc_given_change": {
+          "mean": 0.7497824579324257,
+          "sd": 0.0682943851719027,
+          "n": 5
+        },
+        "p@10": {
+          "mean": 0.96,
+          "sd": 0.0547722557505166,
+          "n": 5
+        },
+        "p@20": {
+          "mean": 0.9099999999999999,
+          "sd": 0.04183300132670376,
+          "n": 5
+        },
+        "p@50": {
+          "mean": 0.7440000000000001,
+          "sd": 0.05176871642217914,
+          "n": 5
+        }
+      },
+      "logreg_log@3:-g_,c_": {
+        "roc_auc": {
+          "mean": 0.8255373452252519,
+          "sd": 0.05071042004434792,
+          "n": 5
+        },
+        "auc_given_change": {
+          "mean": 0.7470873226160869,
+          "sd": 0.06847784180377317,
+          "n": 5
+        },
+        "p@10": {
+          "mean": 0.9800000000000001,
+          "sd": 0.04472135954999578,
+          "n": 5
+        },
+        "p@20": {
+          "mean": 0.9400000000000001,
+          "sd": 0.04183300132670376,
+          "n": 5
+        },
+        "p@50": {
+          "mean": 0.744,
+          "sd": 0.060663003552412414,
+          "n": 5
+        }
+      },
+      "logreg_log@3:-h_bugfix,h_recent_bugfixes": {
+        "roc_auc": {
+          "mean": 0.8249652508665243,
+          "sd": 0.046774064504208554,
+          "n": 5
+        },
+        "auc_given_change": {
+          "mean": 0.7456701708945646,
+          "sd": 0.06237623641648417,
+          "n": 5
+        },
+        "p@10": {
+          "mean": 0.9199999999999999,
+          "sd": 0.08366600265340754,
+          "n": 5
+        },
+        "p@20": {
+          "mean": 0.8699999999999999,
+          "sd": 0.05700877125495688,
+          "n": 5
+        },
+        "p@50": {
+          "mean": 0.7280000000000001,
+          "sd": 0.03898717737923589,
+          "n": 5
+        }
+      },
+      "logreg_log@3:-h_top_author,h_minor_authors": {
+        "roc_auc": {
+          "mean": 0.8242014406765286,
+          "sd": 0.0435181939390009,
+          "n": 5
+        },
+        "auc_given_change": {
+          "mean": 0.7433726009881063,
+          "sd": 0.05863032559086739,
+          "n": 5
+        },
+        "p@10": {
+          "mean": 0.9400000000000001,
+          "sd": 0.08944271909999157,
+          "n": 5
+        },
+        "p@20": {
+          "mean": 0.8800000000000001,
+          "sd": 0.06708203932499365,
+          "n": 5
+        },
+        "p@50": {
+          "mean": 0.716,
+          "sd": 0.016733200530681527,
+          "n": 5
+        }
+      },
+      "logreg_log@3:-h_cochange": {
+        "roc_auc": {
+          "mean": 0.8248790381174418,
+          "sd": 0.044343742299596,
+          "n": 5
+        },
+        "auc_given_change": {
+          "mean": 0.7446044095044007,
+          "sd": 0.058211715414881196,
+          "n": 5
+        },
+        "p@10": {
+          "mean": 0.9400000000000001,
+          "sd": 0.08944271909999157,
+          "n": 5
+        },
+        "p@20": {
+          "mean": 0.89,
+          "sd": 0.04183300132670378,
+          "n": 5
+        },
+        "p@50": {
+          "mean": 0.708,
+          "sd": 0.022803508501982747,
+          "n": 5
+        }
+      },
+      "logreg_log@3:-h_": {
+        "roc_auc": {
+          "mean": 0.8316511242763855,
+          "sd": 0.038088348958086354,
+          "n": 5
+        },
+        "auc_given_change": {
+          "mean": 0.7515209246624629,
+          "sd": 0.057162179474832424,
+          "n": 5
+        },
+        "p@10": {
+          "mean": 0.9400000000000001,
+          "sd": 0.0547722557505166,
+          "n": 5
+        },
+        "p@20": {
+          "mean": 0.8699999999999999,
+          "sd": 0.04472135954999579,
+          "n": 5
+        },
+        "p@50": {
+          "mean": 0.716,
+          "sd": 0.051768716422179145,
+          "n": 5
+        }
+      },
+      "logreg_log@3:+h_recent_churn,c_loc": {
+        "roc_auc": {
+          "mean": 0.8437303995288012,
+          "sd": 0.03861854055610342,
+          "n": 5
+        },
+        "auc_given_change": {
+          "mean": 0.7630513676471414,
+          "sd": 0.05788301931203611,
+          "n": 5
+        },
+        "p@10": {
+          "mean": 0.9800000000000001,
+          "sd": 0.04472135954999578,
+          "n": 5
+        },
+        "p@20": {
+          "mean": 0.9,
+          "sd": 0.03535533905932737,
+          "n": 5
+        },
+        "p@50": {
+          "mean": 0.756,
+          "sd": 0.058991524815010486,
+          "n": 5
+        }
+      }
+    },
+    "confirm": {
+      "logreg_log@3": {
+        "roc_auc": {
+          "mean": 0.8441845271271815,
+          "sd": 0.04147757583862988,
+          "n": 4
+        },
+        "auc_given_change": {
+          "mean": 0.7848043466261369,
+          "sd": 0.05028737194307965,
+          "n": 4
+        },
+        "p@10": {
+          "mean": 0.95,
+          "sd": 0.05773502691896256,
+          "n": 4
+        },
+        "p@20": {
+          "mean": 0.9375,
+          "sd": 0.047871355387816894,
+          "n": 4
+        },
+        "p@50": {
+          "mean": 0.8500000000000001,
+          "sd": 0.08246211251235319,
+          "n": 4
+        }
+      },
+      "logreg_log@3:-g_": {
+        "roc_auc": {
+          "mean": 0.8440475872396364,
+          "sd": 0.03613295709371086,
+          "n": 4
+        },
+        "auc_given_change": {
+          "mean": 0.7861399657758146,
+          "sd": 0.04722386244748888,
+          "n": 4
+        },
+        "p@10": {
+          "mean": 0.95,
+          "sd": 0.05773502691896256,
+          "n": 4
+        },
+        "p@20": {
+          "mean": 0.9624999999999999,
+          "sd": 0.0478713553878169,
+          "n": 4
+        },
+        "p@50": {
+          "mean": 0.87,
+          "sd": 0.08246211251235318,
+          "n": 4
+        }
+      },
+      "logreg_log@3:-c_": {
+        "roc_auc": {
+          "mean": 0.8459358653454288,
+          "sd": 0.05716201845210632,
+          "n": 4
+        },
+        "auc_given_change": {
+          "mean": 0.7844322384137337,
+          "sd": 0.07150788062194542,
+          "n": 4
+        },
+        "p@10": {
+          "mean": 0.95,
+          "sd": 0.05773502691896256,
+          "n": 4
+        },
+        "p@20": {
+          "mean": 0.925,
+          "sd": 0.028867513459481253,
+          "n": 4
+        },
+        "p@50": {
+          "mean": 0.87,
+          "sd": 0.07393691004272945,
+          "n": 4
+        }
+      },
+      "logreg_log@3:-g_,c_": {
+        "roc_auc": {
+          "mean": 0.8462555047108171,
+          "sd": 0.051156003587764086,
+          "n": 4
+        },
+        "auc_given_change": {
+          "mean": 0.7853482919008994,
+          "sd": 0.06510431482099302,
+          "n": 4
+        },
+        "p@10": {
+          "mean": 0.95,
+          "sd": 0.05773502691896256,
+          "n": 4
+        },
+        "p@20": {
+          "mean": 0.9125,
+          "sd": 0.047871355387816894,
+          "n": 4
+        },
+        "p@50": {
+          "mean": 0.865,
+          "sd": 0.08386497083606086,
+          "n": 4
+        }
+      },
+      "logreg_log@3:-h_bugfix,h_recent_bugfixes": {
+        "roc_auc": {
+          "mean": 0.8442006873682693,
+          "sd": 0.044251257311641076,
+          "n": 4
+        },
+        "auc_given_change": {
+          "mean": 0.7835017032670175,
+          "sd": 0.05344419471436057,
+          "n": 4
+        },
+        "p@10": {
+          "mean": 0.95,
+          "sd": 0.05773502691896256,
+          "n": 4
+        },
+        "p@20": {
+          "mean": 0.925,
+          "sd": 0.09574271077563379,
+          "n": 4
+        },
+        "p@50": {
+          "mean": 0.8500000000000001,
+          "sd": 0.10519822558706331,
+          "n": 4
+        }
+      },
+      "logreg_log@3:-h_top_author,h_minor_authors": {
+        "roc_auc": {
+          "mean": 0.8434098935903482,
+          "sd": 0.0414951111424623,
+          "n": 4
+        },
+        "auc_given_change": {
+          "mean": 0.7820162956837411,
+          "sd": 0.049846979962339714,
+          "n": 4
+        },
+        "p@10": {
+          "mean": 0.9249999999999999,
+          "sd": 0.04999999999999999,
+          "n": 4
+        },
+        "p@20": {
+          "mean": 0.9374999999999999,
+          "sd": 0.024999999999999967,
+          "n": 4
+        },
+        "p@50": {
+          "mean": 0.8500000000000001,
+          "sd": 0.06218252702059211,
+          "n": 4
+        }
+      },
+      "logreg_log@3:-h_cochange": {
+        "roc_auc": {
+          "mean": 0.8437023673669475,
+          "sd": 0.04161163966402867,
+          "n": 4
+        },
+        "auc_given_change": {
+          "mean": 0.783499454522852,
+          "sd": 0.05139455535891784,
+          "n": 4
+        },
+        "p@10": {
+          "mean": 0.95,
+          "sd": 0.05773502691896256,
+          "n": 4
+        },
+        "p@20": {
+          "mean": 0.9375,
+          "sd": 0.047871355387816894,
+          "n": 4
+        },
+        "p@50": {
+          "mean": 0.855,
+          "sd": 0.07724420150837642,
+          "n": 4
+        }
+      },
+      "logreg_log@3:-h_": {
+        "roc_auc": {
+          "mean": 0.845422950303614,
+          "sd": 0.04178322970282729,
+          "n": 4
+        },
+        "auc_given_change": {
+          "mean": 0.7839736915378953,
+          "sd": 0.052453854248367356,
+          "n": 4
+        },
+        "p@10": {
+          "mean": 0.9,
+          "sd": 0.0,
+          "n": 4
+        },
+        "p@20": {
+          "mean": 0.925,
+          "sd": 0.04999999999999999,
+          "n": 4
+        },
+        "p@50": {
+          "mean": 0.885,
+          "sd": 0.07724420150837641,
+          "n": 4
+        }
+      },
+      "logreg_log@3:+h_recent_churn,c_loc": {
+        "roc_auc": {
+          "mean": 0.8548248836379879,
+          "sd": 0.047740002368962704,
+          "n": 4
+        },
+        "auc_given_change": {
+          "mean": 0.7921294547160947,
+          "sd": 0.06424031425042574,
+          "n": 4
+        },
+        "p@10": {
+          "mean": 0.975,
+          "sd": 0.04999999999999999,
+          "n": 4
+        },
+        "p@20": {
+          "mean": 0.9375,
+          "sd": 0.06291528696058958,
+          "n": 4
+        },
+        "p@50": {
+          "mean": 0.8749999999999999,
+          "sd": 0.08544003745317527,
+          "n": 4
+        }
+      }
+    }
+  },
+  "comparisons": {
+    "all": {
+      "logreg_log@3": {
+        "logreg_log@3:+h_recent_churn,c_loc": {
+          "roc_auc": {
+            "mean_diff": -0.01642075289243916,
+            "ci95": [
+              -0.021947256083191535,
+              -0.011247128151092271
+            ],
+            "windows_better": 2,
+            "windows_worse": 7,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 4
+          },
+          "auc_given_change": {
+            "mean_diff": -0.014542994716213294,
+            "ci95": [
+              -0.020513385926806446,
+              -0.008148528222216612
+            ],
+            "windows_better": 2,
+            "windows_worse": 7,
+            "windows_significant_better": 1,
+            "windows_significant_worse": 4
+          },
+          "p@20": {
+            "mean_diff": 0.0,
+            "ci95": [
+              -0.06402777777777778,
+              0.022222222222222213
+            ],
+            "windows_better": 3,
+            "windows_worse": 4,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 0
+          }
+        }
+      },
+      "logreg_log@3:-g_": {
+        "logreg_log@3:+h_recent_churn,c_loc": {
+          "roc_auc": {
+            "mean_diff": -0.016568787143246944,
+            "ci95": [
+              -0.021002028896915673,
+              -0.011585769904514556
+            ],
+            "windows_better": 2,
+            "windows_worse": 7,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 5
+          },
+          "auc_given_change": {
+            "mean_diff": -0.014284776012792,
+            "ci95": [
+              -0.02072893609693398,
+              -0.008512673956691226
+            ],
+            "windows_better": 3,
+            "windows_worse": 6,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 4
+          },
+          "p@20": {
+            "mean_diff": 0.01111111111111112,
+            "ci95": [
+              -0.05000000000000001,
+              0.033333333333333326
+            ],
+            "windows_better": 4,
+            "windows_worse": 2,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 0
+          }
+        }
+      },
+      "logreg_log@3:-c_": {
+        "logreg_log@3:+h_recent_churn,c_loc": {
+          "roc_auc": {
+            "mean_diff": -0.012938686134475401,
+            "ci95": [
+              -0.017254827890806526,
+              -0.00814613980582523
+            ],
+            "windows_better": 0,
+            "windows_worse": 9,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 2
+          },
+          "auc_given_change": {
+            "mean_diff": -0.010792601531446986,
+            "ci95": [
+              -0.01712384311684698,
+              -0.003711713296630984
+            ],
+            "windows_better": 2,
+            "windows_worse": 7,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 2
+          },
+          "p@20": {
+            "mean_diff": 0.0,
+            "ci95": [
+              -0.052916666666666654,
+              0.03333333333333334
+            ],
+            "windows_better": 3,
+            "windows_worse": 3,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 0
+          }
+        }
+      },
+      "logreg_log@3:-g_,c_": {
+        "logreg_log@3:+h_recent_churn,c_loc": {
+          "roc_auc": {
+            "mean_diff": -0.013915865247381112,
+            "ci95": [
+              -0.018659773306466728,
+              -0.00916851226174001
+            ],
+            "windows_better": 0,
+            "windows_worse": 9,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 4
+          },
+          "auc_given_change": {
+            "mean_diff": -0.011882764046228197,
+            "ci95": [
+              -0.017451969406432725,
+              -0.006210573312433587
+            ],
+            "windows_better": 0,
+            "windows_worse": 9,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 2
+          },
+          "p@20": {
+            "mean_diff": 0.011111111111111108,
+            "ci95": [
+              -0.04180555555555554,
+              0.03333333333333335
+            ],
+            "windows_better": 3,
+            "windows_worse": 2,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 0
+          }
+        }
+      },
+      "logreg_log@3:-h_bugfix,h_recent_bugfixes": {
+        "logreg_log@3:+h_recent_churn,c_loc": {
+          "roc_auc": {
+            "mean_diff": -0.015146947598917722,
+            "ci95": [
+              -0.020388941254534308,
+              -0.01058973502027004
+            ],
+            "windows_better": 1,
+            "windows_worse": 8,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 4
+          },
+          "auc_given_change": {
+            "mean_diff": -0.013490776617688098,
+            "ci95": [
+              -0.02041257527486509,
+              -0.006716227251492238
+            ],
+            "windows_better": 3,
+            "windows_worse": 6,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 2
+          },
+          "p@20": {
+            "mean_diff": -0.022222222222222206,
+            "ci95": [
+              -0.07222222222222223,
+              0.02222222222222223
+            ],
+            "windows_better": 4,
+            "windows_worse": 4,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 0
+          }
+        }
+      },
+      "logreg_log@3:-h_top_author,h_minor_authors": {
+        "logreg_log@3:+h_recent_churn,c_loc": {
+          "roc_auc": {
+            "mean_diff": -0.01592275049465788,
+            "ci95": [
+              -0.020526973483094582,
+              -0.010746889410338604
+            ],
+            "windows_better": 2,
+            "windows_worse": 7,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 4
+          },
+          "auc_given_change": {
+            "mean_diff": -0.015427385491621074,
+            "ci95": [
+              -0.022288304990012893,
+              -0.009265567690929432
+            ],
+            "windows_better": 2,
+            "windows_worse": 7,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 4
+          },
+          "p@20": {
+            "mean_diff": -0.01111111111111112,
+            "ci95": [
+              -0.07222222222222222,
+              0.016666666666666653
+            ],
+            "windows_better": 3,
+            "windows_worse": 5,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 0
+          }
+        }
+      },
+      "logreg_log@3:-h_cochange": {
+        "logreg_log@3:+h_recent_churn,c_loc": {
+          "roc_auc": {
+            "mean_diff": -0.01541631912677314,
+            "ci95": [
+              -0.021129254206497493,
+              -0.010645628101440768
+            ],
+            "windows_better": 2,
+            "windows_worse": 7,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 4
+          },
+          "auc_given_change": {
+            "mean_diff": -0.014083865720741594,
+            "ci95": [
+              -0.02161532701553394,
+              -0.007170646450878832
+            ],
+            "windows_better": 2,
+            "windows_worse": 7,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 4
+          },
+          "p@20": {
+            "mean_diff": -0.005555555555555548,
+            "ci95": [
+              -0.05555555555555555,
+              0.02513888888888876
+            ],
+            "windows_better": 3,
+            "windows_worse": 4,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 0
+          }
+        }
+      },
+      "logreg_log@3:-h_": {
+        "logreg_log@3:+h_recent_churn,c_loc": {
+          "roc_auc": {
+            "mean_diff": -0.010889345511063773,
+            "ci95": [
+              -0.015327616171103786,
+              -0.006135248290633097
+            ],
+            "windows_better": 1,
+            "windows_worse": 8,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 3
+          },
+          "auc_given_change": {
+            "mean_diff": -0.010030585292910097,
+            "ci95": [
+              -0.01635207292677779,
+              -0.003605626732547111
+            ],
+            "windows_better": 1,
+            "windows_worse": 8,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 2
+          },
+          "p@20": {
+            "mean_diff": -0.022222222222222216,
+            "ci95": [
+              -0.08888888888888886,
+              0.011111111111111108
+            ],
+            "windows_better": 1,
+            "windows_worse": 3,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 0
+          }
+        }
+      }
+    },
+    "confirm": {
+      "logreg_log@3": {
+        "logreg_log@3:+h_recent_churn,c_loc": {
+          "roc_auc": {
+            "mean_diff": -0.010640356510806331,
+            "ci95": [
+              -0.018126505473339334,
+              -0.0028532051633848496
+            ],
+            "windows_better": 1,
+            "windows_worse": 3,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 1
+          },
+          "auc_given_change": {
+            "mean_diff": -0.007325108089957899,
+            "ci95": [
+              -0.017592095019586515,
+              0.0026421458290902615
+            ],
+            "windows_better": 1,
+            "windows_worse": 3,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 1
+          },
+          "p@20": {
+            "mean_diff": 2.7755575615628914e-17,
+            "ci95": [
+              -0.0690625,
+              0.04999999999999999
+            ],
+            "windows_better": 1,
+            "windows_worse": 1,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 0
+          }
+        }
+      },
+      "logreg_log@3:-g_": {
+        "logreg_log@3:+h_recent_churn,c_loc": {
+          "roc_auc": {
+            "mean_diff": -0.010777296398351427,
+            "ci95": [
+              -0.017845441803718623,
+              -0.0035468130027180634
+            ],
+            "windows_better": 2,
+            "windows_worse": 2,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 1
+          },
+          "auc_given_change": {
+            "mean_diff": -0.005989488940280174,
+            "ci95": [
+              -0.014440303416607703,
+              0.0034179759341702184
+            ],
+            "windows_better": 2,
+            "windows_worse": 2,
+            "windows_significant_better": 1,
+            "windows_significant_worse": 1
+          },
+          "p@20": {
+            "mean_diff": 0.025000000000000022,
+            "ci95": [
+              -0.037500000000000006,
+              0.07499999999999998
+            ],
+            "windows_better": 2,
+            "windows_worse": 0,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 0
+          }
+        }
+      },
+      "logreg_log@3:-c_": {
+        "logreg_log@3:+h_recent_churn,c_loc": {
+          "roc_auc": {
+            "mean_diff": -0.00888901829255917,
+            "ci95": [
+              -0.01485841004005698,
+              -0.0021997593921185095
+            ],
+            "windows_better": 0,
+            "windows_worse": 4,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 1
+          },
+          "auc_given_change": {
+            "mean_diff": -0.00769721630236106,
+            "ci95": [
+              -0.016130368542706518,
+              0.00030720087445801103
+            ],
+            "windows_better": 1,
+            "windows_worse": 3,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 1
+          },
+          "p@20": {
+            "mean_diff": -0.012499999999999983,
+            "ci95": [
+              -0.06250000000000003,
+              0.049999999999999975
+            ],
+            "windows_better": 1,
+            "windows_worse": 2,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 0
+          }
+        }
+      },
+      "logreg_log@3:-g_,c_": {
+        "logreg_log@3:+h_recent_churn,c_loc": {
+          "roc_auc": {
+            "mean_diff": -0.008569378927170773,
+            "ci95": [
+              -0.014498477434802138,
+              -0.003089128121587583
+            ],
+            "windows_better": 0,
+            "windows_worse": 4,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 1
+          },
+          "auc_given_change": {
+            "mean_diff": -0.006781162815195391,
+            "ci95": [
+              -0.014205550202358091,
+              0.0007363026648656518
+            ],
+            "windows_better": 0,
+            "windows_worse": 4,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 0
+          },
+          "p@20": {
+            "mean_diff": -0.024999999999999994,
+            "ci95": [
+              -0.0940625,
+              0.025000000000000022
+            ],
+            "windows_better": 0,
+            "windows_worse": 2,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 0
+          }
+        }
+      },
+      "logreg_log@3:-h_bugfix,h_recent_bugfixes": {
+        "logreg_log@3:+h_recent_churn,c_loc": {
+          "roc_auc": {
+            "mean_diff": -0.010624196269718639,
+            "ci95": [
+              -0.018565295557798754,
+              -0.00242356851225843
+            ],
+            "windows_better": 1,
+            "windows_worse": 3,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 1
+          },
+          "auc_given_change": {
+            "mean_diff": -0.008627751449077237,
+            "ci95": [
+              -0.01823620865173786,
+              0.0007975642892427673
+            ],
+            "windows_better": 2,
+            "windows_worse": 2,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 1
+          },
+          "p@20": {
+            "mean_diff": -0.012499999999999956,
+            "ci95": [
+              -0.0875,
+              0.04406249999999973
+            ],
+            "windows_better": 2,
+            "windows_worse": 1,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 0
+          }
+        }
+      },
+      "logreg_log@3:-h_top_author,h_minor_authors": {
+        "logreg_log@3:+h_recent_churn,c_loc": {
+          "roc_auc": {
+            "mean_diff": -0.011414990047639517,
+            "ci95": [
+              -0.01874336419847652,
+              -0.004027248930560666
+            ],
+            "windows_better": 1,
+            "windows_worse": 3,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 1
+          },
+          "auc_given_change": {
+            "mean_diff": -0.01011315903235352,
+            "ci95": [
+              -0.02148790291222969,
+              -0.0003571114489587159
+            ],
+            "windows_better": 1,
+            "windows_worse": 3,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 1
+          },
+          "p@20": {
+            "mean_diff": 0.0,
+            "ci95": [
+              -0.07500000000000001,
+              0.037500000000000006
+            ],
+            "windows_better": 1,
+            "windows_worse": 2,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 0
+          }
+        }
+      },
+      "logreg_log@3:-h_cochange": {
+        "logreg_log@3:+h_recent_churn,c_loc": {
+          "roc_auc": {
+            "mean_diff": -0.011122516271040328,
+            "ci95": [
+              -0.01864373020219366,
+              -0.003734239720812117
+            ],
+            "windows_better": 1,
+            "windows_worse": 3,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 1
+          },
+          "auc_given_change": {
+            "mean_diff": -0.008630000193242726,
+            "ci95": [
+              -0.018693071959191693,
+              0.0021730471122096895
+            ],
+            "windows_better": 1,
+            "windows_worse": 3,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 1
+          },
+          "p@20": {
+            "mean_diff": 2.7755575615628914e-17,
+            "ci95": [
+              -0.075,
+              0.037500000000000006
+            ],
+            "windows_better": 1,
+            "windows_worse": 1,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 0
+          }
+        }
+      },
+      "logreg_log@3:-h_": {
+        "logreg_log@3:+h_recent_churn,c_loc": {
+          "roc_auc": {
+            "mean_diff": -0.009401933334373891,
+            "ci95": [
+              -0.01598792749626846,
+              -0.0029243281735147394
+            ],
+            "windows_better": 1,
+            "windows_worse": 3,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 1
+          },
+          "auc_given_change": {
+            "mean_diff": -0.00815576317819941,
+            "ci95": [
+              -0.016748601729471808,
+              0.00011707217674720326
+            ],
+            "windows_better": 1,
+            "windows_worse": 3,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 1
+          },
+          "p@20": {
+            "mean_diff": -0.012500000000000011,
+            "ci95": [
+              -0.09999999999999999,
+              0.03749999999999999
+            ],
+            "windows_better": 0,
+            "windows_worse": 1,
+            "windows_significant_better": 0,
+            "windows_significant_worse": 0
+          }
+        }
+      }
+    }
+  },
+  "windows": [
+    {
+      "test_asof": "2023-06-15",
+      "split": "select",
+      "test_commit": "2b6222a64c0ada177fc51db8a0484dffbcaef7b9",
+      "n_files": 553,
+      "n_positive": 100,
+      "n_changed": 303,
+      "positive_rate": 0.18083182640144665,
+      "bugfix_commits": 159,
+      "scores": {
+        "logreg_log@3": {
+          "roc_auc": 0.8763355408388521,
+          "auc_given_change": 0.8173399014778325,
+          "p@10": 0.9,
+          "p@20": 0.85,
+          "p@50": 0.72
+        },
+        "logreg_log@3:-g_": {
+          "roc_auc": 0.8749889624724061,
+          "auc_given_change": 0.8166502463054187,
+          "p@10": 0.9,
+          "p@20": 0.85,
+          "p@50": 0.74
+        },
+        "logreg_log@3:-c_": {
+          "roc_auc": 0.8983443708609272,
+          "auc_given_change": 0.8450738916256159,
+          "p@10": 1.0,
+          "p@20": 0.95,
+          "p@50": 0.76
+        },
+        "logreg_log@3:-g_,c_": {
+          "roc_auc": 0.8960706401766004,
+          "auc_given_change": 0.8427586206896552,
+          "p@10": 1.0,
+          "p@20": 0.95,
+          "p@50": 0.76
+        },
+        "logreg_log@3:-h_bugfix,h_recent_bugfixes": {
+          "roc_auc": 0.8851434878587195,
+          "auc_given_change": 0.8277832512315271,
+          "p@10": 0.9,
+          "p@20": 0.85,
+          "p@50": 0.76
+        },
+        "logreg_log@3:-h_top_author,h_minor_authors": {
+          "roc_auc": 0.8767108167770419,
+          "auc_given_change": 0.8182758620689656,
+          "p@10": 0.9,
+          "p@20": 0.8,
+          "p@50": 0.72
+        },
+        "logreg_log@3:-h_cochange": {
+          "roc_auc": 0.881655629139073,
+          "auc_given_change": 0.822167487684729,
+          "p@10": 0.9,
+          "p@20": 0.85,
+          "p@50": 0.74
+        },
+        "logreg_log@3:-h_": {
+          "roc_auc": 0.8841280353200883,
+          "auc_given_change": 0.8293596059113301,
+          "p@10": 0.9,
+          "p@20": 0.9,
+          "p@50": 0.78
+        },
+        "logreg_log@3:+h_recent_churn,c_loc": {
+          "roc_auc": 0.9007505518763796,
+          "auc_given_change": 0.8441871921182266,
+          "p@10": 1.0,
+          "p@20": 0.9,
+          "p@50": 0.82
+        }
+      }
+    },
+    {
+      "test_asof": "2023-09-13",
+      "split": "select",
+      "test_commit": "23c3f81ed71c9ac933d52eddc6607f6bb638f74e",
+      "n_files": 558,
+      "n_positive": 109,
+      "n_changed": 352,
+      "positive_rate": 0.1953405017921147,
+      "bugfix_commits": 162,
+      "scores": {
+        "logreg_log@3": {
+          "roc_auc": 0.835863590854294,
+          "auc_given_change": 0.7723789028580057,
+          "p@10": 0.8,
+          "p@20": 0.9,
+          "p@50": 0.72
+        },
+        "logreg_log@3:-g_": {
+          "roc_auc": 0.8381111951124823,
+          "auc_given_change": 0.7764186204553177,
+          "p@10": 0.8,
+          "p@20": 0.9,
+          "p@50": 0.76
+        },
+        "logreg_log@3:-c_": {
+          "roc_auc": 0.8433011176722992,
+          "auc_given_change": 0.7871786159247933,
+          "p@10": 0.9,
+          "p@20": 0.95,
+          "p@50": 0.8
+        },
+        "logreg_log@3:-g_,c_": {
+          "roc_auc": 0.8415234670317322,
+          "auc_given_change": 0.7854041605315816,
+          "p@10": 0.9,
+          "p@20": 0.95,
+          "p@50": 0.8
+        },
+        "logreg_log@3:-h_bugfix,h_recent_bugfixes": {
+          "roc_auc": 0.8402566355407531,
+          "auc_given_change": 0.7810246536036547,
+          "p@10": 0.8,
+          "p@20": 0.85,
+          "p@50": 0.78
+        },
+        "logreg_log@3:-h_top_author,h_minor_authors": {
+          "roc_auc": 0.8372938844731411,
+          "auc_given_change": 0.7735492883301243,
+          "p@10": 0.8,
+          "p@20": 0.85,
+          "p@50": 0.74
+        },
+        "logreg_log@3:-h_cochange": {
+          "roc_auc": 0.8359248891522446,
+          "auc_given_change": 0.7720768678974591,
+          "p@10": 0.8,
+          "p@20": 0.9,
+          "p@50": 0.72
+        },
+        "logreg_log@3:-h_": {
+          "roc_auc": 0.8449970372489325,
+          "auc_given_change": 0.7872163702948618,
+          "p@10": 0.9,
+          "p@20": 0.85,
+          "p@50": 0.74
+        },
+        "logreg_log@3:+h_recent_churn,c_loc": {
+          "roc_auc": 0.8606894015242844,
+          "auc_given_change": 0.8001661192283007,
+          "p@10": 0.9,
+          "p@20": 0.95,
+          "p@50": 0.76
+        }
+      }
+    },
+    {
+      "test_asof": "2023-12-12",
+      "split": "select",
+      "test_commit": "3be759610f1e51e2daca68d49c4e93a1e34e3463",
+      "n_files": 565,
+      "n_positive": 102,
+      "n_changed": 352,
+      "positive_rate": 0.18053097345132743,
+      "bugfix_commits": 144,
+      "scores": {
+        "logreg_log@3": {
+          "roc_auc": 0.7565959429128022,
+          "auc_given_change": 0.674078431372549,
+          "p@10": 1.0,
+          "p@20": 0.85,
+          "p@50": 0.68
+        },
+        "logreg_log@3:-g_": {
+          "roc_auc": 0.7643459111506373,
+          "auc_given_change": 0.676470588235294,
+          "p@10": 1.0,
+          "p@20": 0.9,
+          "p@50": 0.68
+        },
+        "logreg_log@3:-c_": {
+          "roc_auc": 0.7566806420192267,
+          "auc_given_change": 0.6762745098039216,
+          "p@10": 1.0,
+          "p@20": 0.85,
+          "p@50": 0.66
+        },
+        "logreg_log@3:-g_,c_": {
+          "roc_auc": 0.7596874602972938,
+          "auc_given_change": 0.6767058823529413,
+          "p@10": 1.0,
+          "p@20": 1.0,
+          "p@50": 0.64
+        },
+        "logreg_log@3:-h_bugfix,h_recent_bugfixes": {
+          "roc_auc": 0.7587981196798375,
+          "auc_given_change": 0.6753333333333333,
+          "p@10": 1.0,
+          "p@20": 0.8,
+          "p@50": 0.7
+        },
+        "logreg_log@3:-h_top_author,h_minor_authors": {
+          "roc_auc": 0.7602803540422648,
+          "auc_given_change": 0.6732941176470588,
+          "p@10": 1.0,
+          "p@20": 0.85,
+          "p@50": 0.7
+        },
+        "logreg_log@3:-h_cochange": {
+          "roc_auc": 0.7623554821496633,
+          "auc_given_change": 0.6795686274509805,
+          "p@10": 1.0,
+          "p@20": 0.85,
+          "p@50": 0.68
+        },
+        "logreg_log@3:-h_": {
+          "roc_auc": 0.7824291703722526,
+          "auc_given_change": 0.6963137254901961,
+          "p@10": 0.9,
+          "p@20": 0.8,
+          "p@50": 0.64
+        },
+        "logreg_log@3:+h_recent_churn,c_loc": {
+          "roc_auc": 0.8056579003091517,
+          "auc_given_change": 0.7171372549019608,
+          "p@10": 1.0,
+          "p@20": 0.9,
+          "p@50": 0.66
+        }
+      }
+    },
+    {
+      "test_asof": "2024-03-11",
+      "split": "select",
+      "test_commit": "4e4e8af1f6b45b365c2f9778371578c93cf3b244",
+      "n_files": 578,
+      "n_positive": 140,
+      "n_changed": 361,
+      "positive_rate": 0.2422145328719723,
+      "bugfix_commits": 197,
+      "scores": {
+        "logreg_log@3": {
+          "roc_auc": 0.8056425309849968,
+          "auc_given_change": 0.6959276018099547,
+          "p@10": 1.0,
+          "p@20": 0.95,
+          "p@50": 0.7
+        },
+        "logreg_log@3:-g_": {
+          "roc_auc": 0.799706457925636,
+          "auc_given_change": 0.6914027149321267,
+          "p@10": 1.0,
+          "p@20": 0.9,
+          "p@50": 0.72
+        },
+        "logreg_log@3:-c_": {
+          "roc_auc": 0.8062948467058056,
+          "auc_given_change": 0.6975759534583065,
+          "p@10": 0.9,
+          "p@20": 0.9,
+          "p@50": 0.76
+        },
+        "logreg_log@3:-g_,c_": {
+          "roc_auc": 0.7992987606001305,
+          "auc_given_change": 0.6912087912087912,
+          "p@10": 1.0,
+          "p@20": 0.9,
+          "p@50": 0.76
+        },
+        "logreg_log@3:-h_bugfix,h_recent_bugfixes": {
+          "roc_auc": 0.8049086757990866,
+          "auc_given_change": 0.6946024563671622,
+          "p@10": 0.9,
+          "p@20": 0.9,
+          "p@50": 0.7
+        },
+        "logreg_log@3:-h_top_author,h_minor_authors": {
+          "roc_auc": 0.8066373124592303,
+          "auc_given_change": 0.6966709760827409,
+          "p@10": 1.0,
+          "p@20": 0.95,
+          "p@50": 0.7
+        },
+        "logreg_log@3:-h_cochange": {
+          "roc_auc": 0.8049575994781475,
+          "auc_given_change": 0.6949903038138332,
+          "p@10": 1.0,
+          "p@20": 0.9,
+          "p@50": 0.7
+        },
+        "logreg_log@3:-h_": {
+          "roc_auc": 0.8108936725375081,
+          "auc_given_change": 0.7001292824822236,
+          "p@10": 1.0,
+          "p@20": 0.9,
+          "p@50": 0.72
+        },
+        "logreg_log@3:+h_recent_churn,c_loc": {
+          "roc_auc": 0.8128832354859752,
+          "auc_given_change": 0.7079508726567549,
+          "p@10": 1.0,
+          "p@20": 0.85,
+          "p@50": 0.76
+        }
+      }
+    },
+    {
+      "test_asof": "2024-06-09",
+      "split": "select",
+      "test_commit": "7d934267ab185123e7eaa5e974b61527dbbf14e1",
+      "n_files": 583,
+      "n_positive": 123,
+      "n_changed": 361,
+      "positive_rate": 0.2109777015437393,
+      "bugfix_commits": 208,
+      "scores": {
+        "logreg_log@3": {
+          "roc_auc": 0.8389890420643337,
+          "auc_given_change": 0.753945480631277,
+          "p@10": 1.0,
+          "p@20": 0.95,
+          "p@50": 0.72
+        },
+        "logreg_log@3:-g_": {
+          "roc_auc": 0.8354895722870274,
+          "auc_given_change": 0.7497096399535425,
+          "p@10": 1.0,
+          "p@20": 0.95,
+          "p@50": 0.74
+        },
+        "logreg_log@3:-c_": {
+          "roc_auc": 0.8331389183457052,
+          "auc_given_change": 0.7428093188494911,
+          "p@10": 1.0,
+          "p@20": 0.9,
+          "p@50": 0.74
+        },
+        "logreg_log@3:-g_,c_": {
+          "roc_auc": 0.831106398020502,
+          "auc_given_change": 0.7393591582974655,
+          "p@10": 1.0,
+          "p@20": 0.9,
+          "p@50": 0.76
+        },
+        "logreg_log@3:-h_bugfix,h_recent_bugfixes": {
+          "roc_auc": 0.8357193354542242,
+          "auc_given_change": 0.7496071599371457,
+          "p@10": 1.0,
+          "p@20": 0.95,
+          "p@50": 0.7
+        },
+        "logreg_log@3:-h_top_author,h_minor_authors": {
+          "roc_auc": 0.8400848356309649,
+          "auc_given_change": 0.7550727608116418,
+          "p@10": 1.0,
+          "p@20": 0.95,
+          "p@50": 0.72
+        },
+        "logreg_log@3:-h_cochange": {
+          "roc_auc": 0.8395015906680805,
+          "auc_given_change": 0.7542187606750017,
+          "p@10": 1.0,
+          "p@20": 0.95,
+          "p@50": 0.7
+        },
+        "logreg_log@3:-h_": {
+          "roc_auc": 0.835807705903146,
+          "auc_given_change": 0.7445856391337021,
+          "p@10": 1.0,
+          "p@20": 0.9,
+          "p@50": 0.7
+        },
+        "logreg_log@3:+h_recent_churn,c_loc": {
+          "roc_auc": 0.8386709084482149,
+          "auc_given_change": 0.7458153993304639,
+          "p@10": 1.0,
+          "p@20": 0.9,
+          "p@50": 0.78
+        }
+      }
+    },
+    {
+      "test_asof": "2024-09-07",
+      "split": "confirm",
+      "test_commit": "24606191f80c5dad59542568d8433d8e0cad7f98",
+      "n_files": 583,
+      "n_positive": 121,
+      "n_changed": 350,
+      "positive_rate": 0.20754716981132076,
+      "bugfix_commits": 203,
+      "scores": {
+        "logreg_log@3": {
+          "roc_auc": 0.8375371185288542,
+          "auc_given_change": 0.7451730484680067,
+          "p@10": 0.9,
+          "p@20": 0.9,
+          "p@50": 0.78
+        },
+        "logreg_log@3:-g_": {
+          "roc_auc": 0.8369110228614361,
+          "auc_given_change": 0.7453534952542495,
+          "p@10": 0.9,
+          "p@20": 0.9,
+          "p@50": 0.78
+        },
+        "logreg_log@3:-c_": {
+          "roc_auc": 0.8214017387571106,
+          "auc_given_change": 0.715724132953192,
+          "p@10": 0.9,
+          "p@20": 0.9,
+          "p@50": 0.76
+        },
+        "logreg_log@3:-g_,c_": {
+          "roc_auc": 0.8253729741333047,
+          "auc_given_change": 0.7224728427586705,
+          "p@10": 0.9,
+          "p@20": 0.85,
+          "p@50": 0.74
+        },
+        "logreg_log@3:-h_bugfix,h_recent_bugfixes": {
+          "roc_auc": 0.8366605845944689,
+          "auc_given_change": 0.7422498105308746,
+          "p@10": 0.9,
+          "p@20": 0.9,
+          "p@50": 0.74
+        },
+        "logreg_log@3:-h_top_author,h_minor_authors": {
+          "roc_auc": 0.8358913813459268,
+          "auc_given_change": 0.7394709300227362,
+          "p@10": 0.9,
+          "p@20": 0.95,
+          "p@50": 0.82
+        },
+        "logreg_log@3:-h_cochange": {
+          "roc_auc": 0.8351221780973848,
+          "auc_given_change": 0.7397957342379733,
+          "p@10": 0.9,
+          "p@20": 0.9,
+          "p@50": 0.8
+        },
+        "logreg_log@3:-h_": {
+          "roc_auc": 0.8352831741261494,
+          "auc_given_change": 0.736619870800101,
+          "p@10": 0.9,
+          "p@20": 0.85,
+          "p@50": 0.8
+        },
+        "logreg_log@3:+h_recent_churn,c_loc": {
+          "roc_auc": 0.830292297234446,
+          "auc_given_change": 0.7255765274820456,
+          "p@10": 0.9,
+          "p@20": 0.85,
+          "p@50": 0.76
+        }
+      }
+    },
+    {
+      "test_asof": "2024-12-06",
+      "split": "confirm",
+      "test_commit": "59fec5ac43ade98b31093e707b5ac2aba305bd2a",
+      "n_files": 583,
+      "n_positive": 188,
+      "n_changed": 399,
+      "positive_rate": 0.32246998284734135,
+      "bugfix_commits": 244,
+      "scores": {
+        "logreg_log@3": {
+          "roc_auc": 0.8938594128736871,
+          "auc_given_change": 0.8495260663507108,
+          "p@10": 1.0,
+          "p@20": 0.95,
+          "p@50": 0.94
+        },
+        "logreg_log@3:-g_": {
+          "roc_auc": 0.8888903851333154,
+          "auc_given_change": 0.8457446808510639,
+          "p@10": 1.0,
+          "p@20": 1.0,
+          "p@50": 0.94
+        },
+        "logreg_log@3:-c_": {
+          "roc_auc": 0.9007945057904659,
+          "auc_given_change": 0.8542906120802661,
+          "p@10": 0.9,
+          "p@20": 0.9,
+          "p@50": 0.92
+        },
+        "logreg_log@3:-g_,c_": {
+          "roc_auc": 0.8950848370589819,
+          "auc_given_change": 0.8477362105475446,
+          "p@10": 0.9,
+          "p@20": 0.95,
+          "p@50": 0.9
+        },
+        "logreg_log@3:-h_bugfix,h_recent_bugfixes": {
+          "roc_auc": 0.8973606248316724,
+          "auc_given_change": 0.8529293133003933,
+          "p@10": 1.0,
+          "p@20": 1.0,
+          "p@50": 0.94
+        },
+        "logreg_log@3:-h_top_author,h_minor_authors": {
+          "roc_auc": 0.8919068138971181,
+          "auc_given_change": 0.8438539881012403,
+          "p@10": 0.9,
+          "p@20": 0.95,
+          "p@50": 0.92
+        },
+        "logreg_log@3:-h_cochange": {
+          "roc_auc": 0.8935092916778886,
+          "auc_given_change": 0.8481143490975094,
+          "p@10": 1.0,
+          "p@20": 0.95,
+          "p@50": 0.94
+        },
+        "logreg_log@3:-h_": {
+          "roc_auc": 0.8968354430379746,
+          "auc_given_change": 0.8491731370374105,
+          "p@10": 0.9,
+          "p@20": 0.95,
+          "p@50": 0.96
+        },
+        "logreg_log@3:+h_recent_churn,c_loc": {
+          "roc_auc": 0.9031914893617021,
+          "auc_given_change": 0.8524755470404355,
+          "p@10": 1.0,
+          "p@20": 0.95,
+          "p@50": 0.94
+        }
+      }
+    },
+    {
+      "test_asof": "2025-03-06",
+      "split": "confirm",
+      "test_commit": "4e8d621bd8c8e1b48cf0f334df7db5ba9ed1521e",
+      "n_files": 594,
+      "n_positive": 184,
+      "n_changed": 429,
+      "positive_rate": 0.30976430976430974,
+      "bugfix_commits": 242,
+      "scores": {
+        "logreg_log@3": {
+          "roc_auc": 0.8520281018027571,
+          "auc_given_change": 0.7997559893522626,
+          "p@10": 1.0,
+          "p@20": 1.0,
+          "p@50": 0.9
+        },
+        "logreg_log@3:-g_": {
+          "roc_auc": 0.849111876988335,
+          "auc_given_change": 0.8021960958296362,
+          "p@10": 1.0,
+          "p@20": 1.0,
+          "p@50": 0.94
+        },
+        "logreg_log@3:-c_": {
+          "roc_auc": 0.8843054082714741,
+          "auc_given_change": 0.8374223602484473,
+          "p@10": 1.0,
+          "p@20": 0.95,
+          "p@50": 0.9
+        },
+        "logreg_log@3:-g_,c_": {
+          "roc_auc": 0.8804480381760339,
+          "auc_given_change": 0.8349378881987577,
+          "p@10": 1.0,
+          "p@20": 0.95,
+          "p@50": 0.92
+        },
+        "logreg_log@3:-h_bugfix,h_recent_bugfixes": {
+          "roc_auc": 0.8526246023329798,
+          "auc_given_change": 0.7981366459627329,
+          "p@10": 1.0,
+          "p@20": 1.0,
+          "p@50": 0.94
+        },
+        "logreg_log@3:-h_top_author,h_minor_authors": {
+          "roc_auc": 0.8538838812301166,
+          "auc_given_change": 0.8009538598047914,
+          "p@10": 1.0,
+          "p@20": 0.95,
+          "p@50": 0.88
+        },
+        "logreg_log@3:-h_cochange": {
+          "roc_auc": 0.8530090137857901,
+          "auc_given_change": 0.80150842945874,
+          "p@10": 1.0,
+          "p@20": 1.0,
+          "p@50": 0.9
+        },
+        "logreg_log@3:-h_": {
+          "roc_auc": 0.8534199363732767,
+          "auc_given_change": 0.8033496007098491,
+          "p@10": 0.9,
+          "p@20": 0.95,
+          "p@50": 0.94
+        },
+        "logreg_log@3:+h_recent_churn,c_loc": {
+          "roc_auc": 0.8854056203605514,
+          "auc_given_change": 0.8415483584738243,
+          "p@10": 1.0,
+          "p@20": 1.0,
+          "p@50": 0.94
+        }
+      }
+    },
+    {
+      "test_asof": "2025-06-04",
+      "split": "confirm",
+      "test_commit": "e67a500841c019f8ab8102f4f8525a302f425cdb",
+      "n_files": 603,
+      "n_positive": 271,
+      "n_changed": 513,
+      "positive_rate": 0.4494195688225539,
+      "bugfix_commits": 322,
+      "scores": {
+        "logreg_log@3": {
+          "roc_auc": 0.7933134753034277,
+          "auc_given_change": 0.7447622823335672,
+          "p@10": 0.9,
+          "p@20": 0.9,
+          "p@50": 0.78
+        },
+        "logreg_log@3:-g_": {
+          "roc_auc": 0.8012770639754591,
+          "auc_given_change": 0.7512655911683085,
+          "p@10": 0.9,
+          "p@20": 0.95,
+          "p@50": 0.82
+        },
+        "logreg_log@3:-c_": {
+          "roc_auc": 0.777241808562664,
+          "auc_given_change": 0.7302918483730292,
+          "p@10": 1.0,
+          "p@20": 0.95,
+          "p@50": 0.9
+        },
+        "logreg_log@3:-g_,c_": {
+          "roc_auc": 0.7841161694749478,
+          "auc_given_change": 0.7362462260986246,
+          "p@10": 1.0,
+          "p@20": 0.9,
+          "p@50": 0.9
+        },
+        "logreg_log@3:-h_bugfix,h_recent_bugfixes": {
+          "roc_auc": 0.7901569377139557,
+          "auc_given_change": 0.7406910432740691,
+          "p@10": 0.9,
+          "p@20": 0.8,
+          "p@50": 0.78
+        },
+        "logreg_log@3:-h_top_author,h_minor_authors": {
+          "roc_auc": 0.7919574978882318,
+          "auc_given_change": 0.7437864048061968,
+          "p@10": 0.9,
+          "p@20": 0.9,
+          "p@50": 0.78
+        },
+        "logreg_log@3:-h_cochange": {
+          "roc_auc": 0.7931689859067266,
+          "auc_given_change": 0.7445793052971853,
+          "p@10": 0.9,
+          "p@20": 0.9,
+          "p@50": 0.78
+        },
+        "logreg_log@3:-h_": {
+          "roc_auc": 0.7961532476770551,
+          "auc_given_change": 0.7467521576042206,
+          "p@10": 0.9,
+          "p@20": 0.95,
+          "p@50": 0.84
+        },
+        "logreg_log@3:+h_recent_churn,c_loc": {
+          "roc_auc": 0.8004101275952519,
+          "auc_given_change": 0.7489173858680735,
+          "p@10": 1.0,
+          "p@20": 0.95,
+          "p@50": 0.86
+        }
+      }
+    }
+  ]
+}
