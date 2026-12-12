@@ -72,6 +72,13 @@ Every feature for as-of date `T` uses only information available at `T`:
 - Days since last modification
 - Recency-weighted churn (exponential decay)
 - No-history flag (file had no commits before `T`)
+- Commits in the last 90 days
+- Past bug-fix commits (same message heuristic as the labels, before `T`
+  only), recency-weighted bug fixes, and bug fixes per commit
+- Ownership: share of commits by the top author, and the number of minor
+  authors (under 5% of the file's commits)
+- Co-change partners: distinct files changed in the same commits during the
+  past year, ignoring commits that touch more than 50 files
 
 History is read once per repo with `git log --no-merges -M --numstat`.
 Renames are followed back from each file's name at `T`, and lines changed

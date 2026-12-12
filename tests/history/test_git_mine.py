@@ -91,3 +91,45 @@ def test_ignores_commits_after_asof(tmp_path: Path) -> None:
     )
     row = extract_file_history(tmp_path, ["a.c"], asof="2025-01-10", repo_log=log).iloc[0]
     assert row["h_commit_count"] == 1
+
+
+def _cs(sha: str, ts: int, author: str, subject: str, *paths: str) -> Commit:
+    return Commit(sha, ts, ts, author, subject, [Change(p, p, 1, 0) for p in paths])
+
+
+def test_bugfix_ownership_and_recent_counts(tmp_path: Path) -> None:
+    asof_ts = JAN1 + 200 * DAY
+    log = RepoLog(
+        [
+            _cs("1", JAN1, "alice", "add parser", "a.c"),
+            _cs("2", JAN1 + 150 * DAY, "alice", "fix crash in parser", "a.c"),
+            _cs("3", asof_ts - 10 * DAY, "bob", "fix leak", "a.c"),
+            _cs("4", asof_ts - 5 * DAY, "alice", "refactor", "a.c"),
+        ]
+    )
+    row = extract_file_history(tmp_path, ["a.c"], asof="2025-07-20", repo_log=log).iloc[0]
+    assert row["h_bugfix_commits"] == 2
+    assert row["h_bugfix_ratio"] == pytest.approx(0.5)
+    assert row["h_commits_recent"] == 3  # commits 2, 3 and 4 are within 90 days
+    assert row["h_top_author_share"] == pytest.approx(0.75)
+    assert row["h_recent_bugfixes"] > 0
+
+
+def test_minor_authors_are_below_five_percent(tmp_path: Path) -> None:
+    commits = [_cs(str(i), JAN1 + i * 3600, "alice", "edit", "a.c") for i in range(20)]
+    commits.append(_cs("x", JAN1 + DAY, "bob", "edit", "a.c"))  # 1 of 21 commits: < 5%
+    row = extract_file_history(tmp_path, ["a.c"], asof="2025-02-01", repo_log=RepoLog(commits))
+    assert row.iloc[0]["h_minor_authors"] == 1
+
+
+def test_cochange_partners_skip_old_and_huge_commits(tmp_path: Path) -> None:
+    huge = [f"gen{i}.c" for i in range(60)]
+    log = RepoLog(
+        [
+            _cs("1", JAN1 - 400 * DAY, "a", "old", "a.c", "old_partner.c"),  # > 365 days
+            _cs("2", JAN1, "a", "edit", "a.c", "b.c", "c.h"),
+            _cs("3", JAN1 + DAY, "a", "reformat", "a.c", *huge),  # too many files
+        ]
+    )
+    row = extract_file_history(tmp_path, ["a.c"], asof="2025-01-10", repo_log=log).iloc[0]
+    assert row["h_cochange_partners"] == 2
