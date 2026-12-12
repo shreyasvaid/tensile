@@ -88,7 +88,7 @@ Each choice says what I picked, why, and what it costs.
 **Evaluation**
 - **Out of time, never in-sample.** An earlier version reported 0.947 ROC-AUC from an in-sample run with features taken from a later checkout. Evaluated out of time and point in time, the figure was 0.837. *Cost:* the honest number is less impressive, and needs 180 days of history after the test date.
 - **Point-in-time features.** Graph and code features come from `git archive` of the last commit at or before T, so a file's later growth can't leak into its past features. *Cost:* each snapshot exports a full source tree.
-- **Choose on early windows, confirm on later ones.** Six learners were compared on 2023-06 to 2024-06 and the winner was checked on 2024-09 to 2025-06. *Cost:* fewer windows behind each claim. Without the split, picking the best of 15 scorers would flatter whichever won.
+- **Choose on early windows, confirm on later ones.** Six learners were compared on 2023-06 to 2024-06 and the winner was checked on 2024-09 to 2025-06. *Cost:* fewer windows behind each claim. Without the split, picking the best of 12 scorers would flatter whichever won.
 - **Every learner gets a churn+LOC twin.** Comparing a log-scaled, pooled model with a plain two-feature regression would credit the features for what the learner did. *Cost:* a harder bar, which the default clears only on SQLite. I'd rather report that than hide it.
 - **A risk-versus-activity metric.** AUC among files that changed at all in the label window checks whether a ranking finds fixes or just busy files. *Cost:* it is noisier, because fewer files enter it.
 - **Many windows, many repos, bootstrap intervals.** One split on one repo let 2 files decide the original claim. *Cost:* adjacent windows overlap by half, so they aren't independent; the intervals cover file sampling, not year-to-year drift.
@@ -96,7 +96,7 @@ Each choice says what I picked, why, and what it costs.
 **Modeling**
 - **Logistic regression over gradient boosting.** Trees lost to log-scaled logistic regression in 4 of 5 repos: a few hundred files per snapshot is too little data for them. *Cost:* no interactions between features.
 - **Pool three training snapshots.** More rows and less dependence on one half-year's luck. *Cost:* needs a year more history; younger repos fall back to fewer snapshots.
-- **Keep richer history features though the twin ties overall.** They are clearly better on SQLite, and they explain a file in terms a reviewer can act on: "fixed 6 times this year, 9 authors" rather than "changed a lot". *Cost:* on curl, Git and libuv the plainer model ranks better; `--model logreg_log@3:+h_recent_churn,c_loc` gives it.
+- **Keep richer history features though the twin ties overall.** They are clearly better on SQLite, and they explain a file in terms a reviewer can act on (fixed often before, many occasional authors, changes together with many files) rather than only "changed a lot". *Cost:* on curl, Git and libuv the plainer model ranks better; `--model logreg_log@3:+h_recent_churn,c_loc` gives it.
 
 **Data**
 - **Commit-message labels.** Cheap and available for any repo. *Cost:* noisy, and projects word commits differently (Redis: 7% of files bug-fixed per window; curl: 26%). Tracing each fix back to the lines it repaired (SZZ) would be cleaner.
@@ -154,7 +154,7 @@ poetry run tensile export-json --out tensile.json --repo-name SQLite   # for vis
 - `--out-md / --no-out-md`: write `data/cache/report.md` (default on)
 - `--force`: recompute everything
 
-`analyze` caches its artifacts and recomputes automatically when the repo, dates, horizon, half-life or model change.
+`analyze` caches its artifacts and recomputes automatically when the repo, dates, horizon, half-life, model or pool step change.
 
 Pipeline steps, for debugging:
 - `snapshot REPO --asof DATE --name NAME`: build one labeled point-in-time dataset

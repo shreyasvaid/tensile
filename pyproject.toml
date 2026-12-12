@@ -1,7 +1,7 @@
 [tool.poetry]
 name = "tensile"
 version = "0.1.0"
-description = "Graph-based risk analysis for large C codebases"
+description = "Ranks the files in a C codebase most likely to need a bug fix next"
 authors = ["Shreyas Vaid"]
 license = "MIT"
 readme = "README.md"

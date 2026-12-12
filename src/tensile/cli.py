@@ -14,7 +14,7 @@ from tensile.risk.report import rank_files
 from tensile.risk.report_md import write_report_md
 from tensile.risk.train import LABEL_COL, save_model, train_model
 
-app = typer.Typer(help="TENSILE: Graph-based risk analysis for large C codebases")
+app = typer.Typer(help="Tensile: rank the files in a C codebase most likely to need a bug fix next")
 
 # Bump when a change makes previously cached artifacts incompatible
 # (new feature columns, different label window, cache layout, etc.).
