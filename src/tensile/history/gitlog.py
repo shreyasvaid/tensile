@@ -146,6 +146,10 @@ class RepoLog:
                 touched.update(ch.new_path for ch in c.changes)
         return touched, n
 
+    def touched(self, start: str, end: str) -> set[str]:
+        """Paths changed by any commit in (start, end]."""
+        return {ch.new_path for c in self.between(start, end) for ch in c.changes}
+
     def follow(self, files: Iterable[str], asof: str) -> dict[str, list[tuple[Commit, Change]]]:
         """
         For each file as named at `asof`, its commits up to `asof`, newest first,

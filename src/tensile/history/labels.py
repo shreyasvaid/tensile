@@ -64,6 +64,7 @@ def build_bugfix_labels(
 ) -> pd.DataFrame:
     """
     Label file u as 1 if it is modified by a bug-fix commit in (T, T+Δ], else 0.
+    Also record whether u is modified by any commit in that window.
     T = asof date (YYYY-MM-DD), Δ = horizon_days, in whole UTC days.
 
     The window starts after the end of day T, because history features include
@@ -75,10 +76,16 @@ def build_bugfix_labels(
     if repo_log is None:
         repo_log = RepoLog.load(repo_root, until=end)
     touched, n_bugfix = repo_log.touched_by_bugfixes(asof, end, bugfix_regex)
+    changed = repo_log.touched(asof, end)
 
+    # y_changed_next is not a training target or feature: it lets evaluation
+    # ask whether a ranking separates fixed files from files that merely changed.
     df = pd.DataFrame(
-        [{"file": f, "y_bugfix_next": int(f in touched)} for f in files],
-        columns=["file", "y_bugfix_next"],
+        [
+            {"file": f, "y_bugfix_next": int(f in touched), "y_changed_next": int(f in changed)}
+            for f in files
+        ],
+        columns=["file", "y_bugfix_next", "y_changed_next"],
     )
 
     # Useful metadata for debugging

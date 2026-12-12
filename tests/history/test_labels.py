@@ -65,3 +65,13 @@ def test_effective_horizon_days(latest: datetime | None, expected: float | None)
         assert got is None
     else:
         assert got == pytest.approx(expected)
+
+
+def test_labels_record_any_change_separately(tmp_path: Path) -> None:
+    log = _log(
+        ("2025-01-05", "fix crash", ["a.c"]),
+        ("2025-01-06", "add feature", ["b.c"]),
+    )
+    df = labels.build_bugfix_labels(tmp_path, ["a.c", "b.c", "c.c"], "2025-01-01", 30, repo_log=log)
+    assert df["y_bugfix_next"].tolist() == [1, 0, 0]
+    assert df["y_changed_next"].tolist() == [1, 1, 0]

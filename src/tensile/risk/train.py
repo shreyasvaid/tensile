@@ -10,10 +10,11 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 LABEL_COL = "y_bugfix_next"
+CHANGED_COL = "y_changed_next"  # outcome in the label window, for evaluation only
 ID_COL = "file"
 
-# Columns we do NOT train on
-DROP_COLS = {ID_COL, LABEL_COL}
+# Columns we do NOT train on: identifiers and anything from the label window
+DROP_COLS = {ID_COL, LABEL_COL, CHANGED_COL}
 
 
 @dataclass(frozen=True)

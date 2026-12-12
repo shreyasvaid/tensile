@@ -25,7 +25,7 @@ from tensile.history.git_mine import GitHistoryConfig, extract_file_history
 from tensile.history.gitlog import RepoLog
 from tensile.history.labels import build_bugfix_labels
 from tensile.paths import SnapshotPaths
-from tensile.risk.train import LABEL_COL
+from tensile.risk.train import CHANGED_COL, LABEL_COL
 from tensile.snapshot import commit_at, export_c_sources
 
 
@@ -110,7 +110,8 @@ def build_snapshot(
     )
     labels.to_csv(out.labels_csv, index=False)
     labeled = dataset.merge(labels, on="file", how="left")
-    labeled[LABEL_COL] = labeled[LABEL_COL].fillna(0).astype(int)
+    for col in (LABEL_COL, CHANGED_COL):
+        labeled[col] = labeled[col].fillna(0).astype(int)
     labeled.to_csv(out.dataset_labeled_csv, index=False)
 
     n_pos = int(labeled[LABEL_COL].sum())
