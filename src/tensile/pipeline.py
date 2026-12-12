@@ -22,6 +22,7 @@ from tensile.graph.build_includes import build_includes_graph
 from tensile.graph.io import write_graph_json
 from tensile.graph.metrics import GraphMetricsConfig, compute_file_metrics, write_metrics_csv
 from tensile.history.git_mine import GitHistoryConfig, extract_file_history
+from tensile.history.gitlog import RepoLog
 from tensile.history.labels import build_bugfix_labels
 from tensile.paths import SnapshotPaths
 from tensile.risk.train import LABEL_COL
@@ -40,9 +41,15 @@ def build_snapshot(
     half_life_days: float,
     out: SnapshotPaths,
     log=print,
+    repo_log: RepoLog | None = None,
 ) -> dict:
-    """Write all artifacts for one snapshot into `out.dir` and return its metadata."""
+    """
+    Write all artifacts for one snapshot into `out.dir` and return its metadata.
+    Pass `repo_log` (the repo's parsed history) to share it across snapshots.
+    """
     repo_root = repo_root.resolve()
+    if repo_log is None:
+        repo_log = RepoLog.load(repo_root)
     sha = commit_at(repo_root, asof)
     if sha is None:
         raise ValueError(f"No commits at or before {asof}; pick a later as-of date.")
@@ -76,9 +83,13 @@ def build_snapshot(
     if n_exported == 0:
         log(f"[{asof}] warning: no .c/.h files at this commit")
 
-    # 2) History up to T (slow: two git log calls per file)
+    # 2) History up to T
     history = extract_file_history(
-        repo_root, graph.nodes, asof=asof, cfg=GitHistoryConfig(half_life_days=half_life_days)
+        repo_root,
+        graph.nodes,
+        asof=asof,
+        cfg=GitHistoryConfig(half_life_days=half_life_days),
+        repo_log=repo_log,
     )
     history.to_csv(out.history_csv, index=False)
     log(f"[{asof}] history extracted")
@@ -94,7 +105,9 @@ def build_snapshot(
     dataset.to_csv(out.dataset_csv, index=False)
 
     # 4) Labels from (T, T+H]
-    labels = build_bugfix_labels(repo_root, graph.nodes, asof=asof, horizon_days=horizon_days)
+    labels = build_bugfix_labels(
+        repo_root, graph.nodes, asof=asof, horizon_days=horizon_days, repo_log=repo_log
+    )
     labels.to_csv(out.labels_csv, index=False)
     labeled = dataset.merge(labels, on="file", how="left")
     labeled[LABEL_COL] = labeled[LABEL_COL].fillna(0).astype(int)

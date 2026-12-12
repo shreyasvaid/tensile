@@ -7,68 +7,47 @@ import pandas as pd
 import pytest
 
 from tensile.history import labels
+from tensile.history.gitlog import Change, Commit, RepoLog, end_of_day
 
 
-def test_build_bugfix_labels_no_bugfix_commits(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    log_out = "sha1|refactor: rename thing\nsha2|docs: update\n"
+def _log(*commits: tuple[str, str, list[str]]) -> RepoLog:
+    """(day, subject, paths) -> a RepoLog with each commit at 12:00 UTC that day."""
+    out = []
+    for i, (day, subject, paths) in enumerate(commits):
+        ts = int(end_of_day(day).timestamp()) - 12 * 3600
+        out.append(Commit(str(i), ts, ts, "a", subject, [Change(p, p, 1, 0) for p in paths]))
+    return RepoLog(out)
 
-    def fake_run_git(repo_root: Path, args: list[str]) -> str:
-        if args and args[0] == "log":
-            return log_out
-        raise AssertionError(f"unexpected git command: {args}")
 
-    monkeypatch.setattr(labels, "_run_git", fake_run_git)
-
-    df = labels.build_bugfix_labels(tmp_path, ["a.c", "b.c"], asof="2025-01-01", horizon_days=30)
+def test_build_bugfix_labels_no_bugfix_commits(tmp_path: Path) -> None:
+    log = _log(("2025-01-05", "refactor: rename thing", ["a.c"]), ("2025-01-06", "docs", ["b.c"]))
+    df = labels.build_bugfix_labels(tmp_path, ["a.c", "b.c"], "2025-01-01", 30, repo_log=log)
     assert isinstance(df, pd.DataFrame)
     assert df["y_bugfix_next"].tolist() == [0, 0]
     assert df.attrs["bugfix_commit_count"] == 0
 
 
-def test_build_bugfix_labels_marks_touched_files(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    log_out = "sha_fix|Fix crash in parser\nsha_other|chore: fmt\n"
-
-    def fake_run_git(repo_root: Path, args: list[str]) -> str:
-        if args and args[0] == "log":
-            return log_out
-        if args and args[0] == "show":
-            sha = args[-1]
-            if sha == "sha_fix":
-                return "a.c\nsub/dir/b.c\n"
-            return ""
-        return ""
-
-    monkeypatch.setattr(labels, "_run_git", fake_run_git)
-
+def test_build_bugfix_labels_marks_touched_files(tmp_path: Path) -> None:
+    log = _log(
+        ("2025-01-05", "Fix crash in parser", ["a.c", "sub/dir/b.c"]),
+        ("2025-01-06", "chore: fmt", ["b.c"]),
+    )
     df = labels.build_bugfix_labels(
-        tmp_path, ["a.c", "b.c", "sub/dir/b.c"], asof="2025-01-01", horizon_days=30
+        tmp_path, ["a.c", "b.c", "sub/dir/b.c"], "2025-01-01", 30, repo_log=log
     )
     got = dict(zip(df["file"], df["y_bugfix_next"], strict=False))
-
-    assert got["a.c"] == 1
-    assert got["sub/dir/b.c"] == 1
-    assert got["b.c"] == 0
+    assert got == {"a.c": 1, "b.c": 0, "sub/dir/b.c": 1}
     assert df.attrs["bugfix_commit_count"] == 1
 
 
-def test_label_window_starts_after_asof_day(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    seen: list[list[str]] = []
-
-    def fake_run_git(repo_root: Path, args: list[str]) -> str:
-        seen.append(args)
-        return ""
-
-    monkeypatch.setattr(labels, "_run_git", fake_run_git)
-    labels.build_bugfix_labels(tmp_path, ["a.c"], asof="2025-01-01", horizon_days=30)
-    log_args = seen[0]
-    assert "--after=2025-01-01 23:59:59 +0000" in log_args
-    assert "--before=2025-01-31 23:59:59 +0000" in log_args
+def test_label_window_is_after_asof_day_through_horizon(tmp_path: Path) -> None:
+    log = _log(
+        ("2025-01-01", "fix on the as-of day", ["a.c"]),
+        ("2025-01-31", "fix on the last day", ["b.c"]),
+        ("2025-02-01", "fix one day late", ["c.c"]),
+    )
+    df = labels.build_bugfix_labels(tmp_path, ["a.c", "b.c", "c.c"], "2025-01-01", 30, repo_log=log)
+    assert df["y_bugfix_next"].tolist() == [0, 1, 0]
 
 
 @pytest.mark.parametrize(

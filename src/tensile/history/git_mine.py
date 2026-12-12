@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import subprocess
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -8,27 +7,17 @@ from pathlib import Path
 
 import pandas as pd
 
+from tensile.history.gitlog import RepoLog
+
 
 @dataclass(frozen=True)
 class GitHistoryConfig:
     half_life_days: float = 30.0
 
 
-def _run_git(repo_root: Path, args: list[str]) -> str:
-    proc = subprocess.run(
-        ["git", "-C", str(repo_root)] + args,
-        capture_output=True,
-        text=True,
-    )
-    if proc.returncode != 0:
-        raise RuntimeError(proc.stderr.strip() or "git command failed")
-    return proc.stdout
-
-
 def _parse_asof(asof: str) -> datetime:
-    # asof is YYYY-MM-DD
-    dt = datetime.strptime(asof, "%Y-%m-%d")
-    return dt.replace(tzinfo=timezone.utc)
+    # asof is YYYY-MM-DD; ages are measured from its start, as before
+    return datetime.strptime(asof, "%Y-%m-%d").replace(tzinfo=timezone.utc)
 
 
 def _decay_weight(delta_days: float, half_life_days: float) -> float:
@@ -40,9 +29,13 @@ def extract_file_history(
     files: Iterable[str],
     asof: str,
     cfg: GitHistoryConfig | None = None,
+    repo_log: RepoLog | None = None,
 ) -> pd.DataFrame:
     """
-    Per-file git history features up to and including `asof` (YYYY-MM-DD).
+    Per-file git history features up to and including `asof` (YYYY-MM-DD, UTC).
+
+    Renames are followed back, and lines changed under a file's earlier names
+    count toward it. Pass `repo_log` to reuse one parsed history across snapshots.
 
     Columns:
       file
@@ -57,123 +50,45 @@ def extract_file_history(
       h_recent_commits
     """
     cfg = cfg or GitHistoryConfig()
-    repo_root = repo_root.resolve()
+    files = list(files)
+    if repo_log is None:
+        repo_log = RepoLog.load(repo_root, until=asof)
     T = _parse_asof(asof)
+    per_file = repo_log.follow(files, asof)
 
     rows: list[dict] = []
-
     for f in files:
-        # Commit list with author and timestamp
-        try:
-            log = _run_git(
-                repo_root,
-                [
-                    "log",
-                    "--follow",
-                    f"--until={asof} 23:59:59 +0000",
-                    "--format=%an|%at",
-                    "--",
-                    f,
-                ],
-            ).strip()
-        except Exception:
-            log = ""
-
-        authors = set()
+        authors: set[str] = set()
         times: list[datetime] = []
+        added_total = deleted_total = 0
+        recent_churn = recent_commits = 0.0
 
-        if log:
-            for line in log.splitlines():
-                parts = line.split("|")
-                if len(parts) != 2:
-                    continue
-                author, ts = parts
-                authors.add(author)
-                times.append(datetime.fromtimestamp(int(ts), tz=timezone.utc))
+        for commit, change in per_file[f]:
+            t = datetime.fromtimestamp(commit.authored, tz=timezone.utc)
+            authors.add(commit.author)
+            times.append(t)
+            w = _decay_weight((T - t).total_seconds() / 86400, cfg.half_life_days)
+            recent_commits += w
+            if change.added is None or change.deleted is None:  # binary
+                continue
+            added_total += change.added
+            deleted_total += change.deleted
+            recent_churn += w * (change.added + change.deleted)
 
-        commit_count = len(times)
-        author_count = len(authors)
-
-        # Churn + recency-weighted churn from numstat
-        added_total = 0
-        deleted_total = 0
-        recent_churn = 0.0
-        recent_commits = 0.0
-
-        if commit_count > 0:
-            try:
-                numstat = _run_git(
-                    repo_root,
-                    [
-                        "log",
-                        "--follow",
-                        f"--until={asof} 23:59:59 +0000",
-                        "--pretty=%at",
-                        "--numstat",
-                        "--relative",  # paths relative to repo_root, like `f`
-                        "--",
-                        f,
-                    ],
-                ).strip()
-            except Exception:
-                numstat = ""
-
-            current_commit_time: datetime | None = None
-            current_w = 0.0
-
-            for line in numstat.splitlines():
-                line = line.strip()
-                if not line:
-                    continue
-
-                # Commit header timestamp
-                if line.isdigit():
-                    current_commit_time = datetime.fromtimestamp(int(line), tz=timezone.utc)
-                    delta_days = (T - current_commit_time).total_seconds() / (3600 * 24)
-                    current_w = _decay_weight(delta_days, cfg.half_life_days)
-                    recent_commits += current_w
-                    continue
-
-                parts = line.split("\t")
-                if len(parts) < 3:
-                    continue
-                a, d, path = parts[0], parts[1], parts[2]
-
-                # Skip binary files
-                if a == "-" or d == "-":
-                    continue
-
-                # Only count exact path match for v1
-                if path != f:
-                    continue
-
-                ai = int(a)
-                di = int(d)
-                added_total += ai
-                deleted_total += di
-
-                if current_commit_time is not None:
-                    recent_churn += current_w * (ai + di)
-
-        churn_total = added_total + deleted_total
-
-        if commit_count == 0:
-            days_since_last = None
-            file_age_days = None
+        if times:
+            days_since_last = (T - max(times)).days
+            file_age_days = (T - min(times)).days
         else:
-            last_time = max(times)
-            first_time = min(times)
-            days_since_last = (T - last_time).days
-            file_age_days = (T - first_time).days
+            days_since_last = file_age_days = None
 
         rows.append(
             dict(
                 file=f,
-                h_commit_count=commit_count,
-                h_author_count=author_count,
+                h_commit_count=len(times),
+                h_author_count=len(authors),
                 h_loc_added=added_total,
                 h_loc_deleted=deleted_total,
-                h_loc_churn=churn_total,
+                h_loc_churn=added_total + deleted_total,
                 h_days_since_last_change=days_since_last,
                 h_file_age_days=file_age_days,
                 h_recent_churn=recent_churn,

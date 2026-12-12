@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -51,3 +53,21 @@ def test_history_and_labels_from_repo_subdirectory(git_repo) -> None:
 
     lab = build_bugfix_labels(sub, ["x.c"], asof="2025-01-10", horizon_days=30)
     assert lab["y_bugfix_next"].tolist() == [1]
+
+
+def test_history_follows_a_rename(git_repo) -> None:
+    repo, commit = git_repo
+    commit("old.c", "add", "2025-01-01T12:00:00+0000", content="a\nb\nc\nd\ne\n")
+    env_date = "2025-01-02T12:00:00+0000"
+    env = {"GIT_AUTHOR_DATE": env_date, "GIT_COMMITTER_DATE": env_date}
+    subprocess.run(["git", "-C", str(repo), "mv", "old.c", "new.c"], check=True)
+    subprocess.run(
+        ["git", "-C", str(repo), "commit", "-q", "-m", "move"],
+        check=True,
+        env={**os.environ, **env},
+    )
+    commit("new.c", "grow", "2025-01-03T12:00:00+0000")
+
+    hist = extract_file_history(repo, ["new.c"], asof="2025-01-10").iloc[0]
+    assert hist["h_commit_count"] == 3
+    assert hist["h_loc_added"] == 6  # 5 lines under the old name, 1 under the new

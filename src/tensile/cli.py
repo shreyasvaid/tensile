@@ -3,6 +3,7 @@ from pathlib import Path
 
 import typer
 
+from tensile.history.gitlog import RepoLog
 from tensile.paths import TEST, TRAIN, artifact_paths
 from tensile.pipeline import build_snapshot, read_snapshot_meta, shift_date
 from tensile.risk.evaluate import evaluate
@@ -304,11 +305,17 @@ def analyze(
     typer.echo(f"Train snapshot: {train_asof}, labels ({train_asof}, {asof}]")
     typer.echo(f"Test snapshot:  {asof}, labels ({asof}, {shift_date(asof, horizon_days)}]")
 
+    repo_log = None
     for name, day in ((TRAIN, train_asof), (TEST, asof)):
         sp = ap.snapshot(name)
         if force or not (sp.meta_json.exists() and sp.dataset_labeled_csv.exists()):
             try:
-                build_snapshot(repo_root, day, horizon_days, half_life_days, sp, log=typer.echo)
+                if repo_log is None:
+                    typer.echo("Reading git history...")
+                    repo_log = RepoLog.load(repo_root)
+                build_snapshot(
+                    repo_root, day, horizon_days, half_life_days, sp, typer.echo, repo_log
+                )
             except (ValueError, RuntimeError) as e:
                 typer.echo(f"Error: {e}")
                 raise typer.Exit(code=2) from e
