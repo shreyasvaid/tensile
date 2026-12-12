@@ -17,6 +17,29 @@ class Explanation:
     top_negative: list[tuple[str, float]]
 
 
+def contributions(bundle: dict, X: np.ndarray) -> np.ndarray:
+    """
+    Per-file, per-feature contribution to the risk score, shape (files, features).
+
+    Works for any model: a feature's contribution is how much the score drops
+    when that feature alone is set to its training median. Models saved before
+    medians were stored fall back to coefficient x standardized value, which
+    is only right for plain logistic regression.
+    """
+    model, feat_cols = bundle["model"], bundle["feature_cols"]
+    reference = bundle.get("reference")
+    if reference is None:
+        z = model.named_steps["scaler"].transform(X)
+        return z * model.named_steps["clf"].coef_.reshape(1, -1)
+    base = model.predict_proba(X)[:, 1]
+    out = np.empty_like(X, dtype=float)
+    for j, f in enumerate(feat_cols):
+        probe = X.copy()
+        probe[:, j] = reference.get(f, 0.0)
+        out[:, j] = base - model.predict_proba(probe)[:, 1]
+    return out
+
+
 def explain_file(
     dataset_labeled_csv: Path,
     model_path: Path,
@@ -34,17 +57,7 @@ def explain_file(
     x = pd.to_numeric(row.reindex(feat_cols), errors="coerce").fillna(0.0).to_numpy(float)[None, :]
     score = float(model.predict_proba(x)[0, 1])
 
-    reference = bundle.get("reference")
-    if reference is None:  # models saved before references were stored: linear only
-        z = model.named_steps["scaler"].transform(x).reshape(-1)
-        contrib = model.named_steps["clf"].coef_.reshape(-1) * z
-    else:
-        # Works for any model: how much the score drops if this one feature
-        # were typical (the training median) and everything else stayed put.
-        probes = np.repeat(x, len(feat_cols), axis=0)
-        for j, f in enumerate(feat_cols):
-            probes[j, j] = reference.get(f, 0.0)
-        contrib = score - model.predict_proba(probes)[:, 1]
+    contrib = contributions(bundle, x)[0]
 
     pairs = list(zip(feat_cols, contrib, strict=True))
     top_pos = [(f, float(v)) for f, v in sorted(pairs, key=lambda t: t[1], reverse=True)[:topn]]

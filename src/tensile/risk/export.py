@@ -9,7 +9,8 @@ import numpy as np
 import pandas as pd
 
 from tensile.graph.io import read_graph_json
-from tensile.risk.train import ID_COL, LABEL_COL, load_model
+from tensile.risk.explain import contributions
+from tensile.risk.train import ID_COL, LABEL_COL, load_bundle
 
 # Plain-language reasons, keyed by feature column. A file's tags are the
 # features pushing its score up the most.
@@ -37,6 +38,13 @@ WHY = {
     "h_file_age_days": "file age",
     "h_recent_churn": "recent churn",
     "h_recent_commits": "recent commits",
+    "h_commits_recent": "changed in the last 90 days",
+    "h_bugfix_commits": "fixed often before",
+    "h_recent_bugfixes": "fixed recently",
+    "h_bugfix_ratio": "high share of fix commits",
+    "h_top_author_share": "one dominant author",
+    "h_minor_authors": "many occasional authors",
+    "h_cochange_partners": "changes together with many files",
     "h_no_history": "no history before the as-of date",
 }
 
@@ -53,13 +61,12 @@ def export_json(
     n_why: int = 2,
 ) -> dict:
     df = pd.read_csv(dataset_labeled_csv)
-    model, feat_cols = load_model(model_path)
+    bundle = load_bundle(model_path)
+    model, feat_cols = bundle["model"], bundle["feature_cols"]
     X = df.reindex(columns=feat_cols, fill_value=0).astype(float).to_numpy()
     risk = model.predict_proba(X)[:, 1]
 
-    # Per-feature contribution in standardized space: coef * z (same as `explain`)
-    z = model.named_steps["scaler"].transform(X)
-    contrib = z * model.named_steps["clf"].coef_.reshape(1, -1)
+    contrib = contributions(bundle, X)  # same measure as `explain`
     order = np.argsort(-contrib, axis=1, kind="stable")
 
     nodes = []
@@ -85,7 +92,8 @@ def export_json(
         "asof": test_meta.get("asof"),
         "horizon": test_meta.get("horizon_days"),
         "train_asof": train_meta.get("asof"),
-        "evaluation": "held-out: trained on an earlier snapshot, scored on the window after asof",
+        "model": bundle.get("name", "logreg"),
+        "evaluation": "held-out: trained on earlier snapshots, scored on the window after asof",
         "label_window": test_meta.get("label_window"),
         "effective_horizon_days": test_meta.get("effective_horizon_days"),
         "eval": json.loads(eval_json.read_text(encoding="utf-8")),

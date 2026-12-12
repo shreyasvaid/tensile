@@ -146,3 +146,16 @@ def test_model_option_rejects_unknown_learner(project: Path) -> None:
     res = runner.invoke(app, args)
     assert res.exit_code != 0
     assert "Unknown model" in res.output
+
+
+def test_export_json_works_for_every_learner(project: Path, tmp_path: Path) -> None:
+    for model in ["hgb", "logreg_log@3:-g_,c_"]:
+        args = ["analyze", str(project), "--asof", ASOF, "--horizon-days", HORIZON]
+        res = runner.invoke(app, [*args, "--model", model, "--pool-step-days", "20"])
+        assert res.exit_code == 0, res.output
+        out = tmp_path / "site.json"
+        res = runner.invoke(app, ["export-json", "--out", str(out), "--repo-name", "Demo"])
+        assert res.exit_code == 0, res.output
+        d = json.loads(out.read_text())
+        assert d["model"] == model
+        assert all(isinstance(n["why"], list) for n in d["nodes"])
