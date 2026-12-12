@@ -186,10 +186,12 @@ def explain(file: str, topn: int = typer.Option(8, help="Number of contributing 
 
     typer.echo(f"File: {ex.file}")
     typer.echo(f"Risk score: {ex.score:.4f}")
-    typer.echo("Top contributors (standardized):")
+    typer.echo(
+        "Raises the score most (score minus score with this feature at its training median):"
+    )
     for f, v in ex.top_positive:
         typer.echo(f"  + {f}: {v:.4f}")
-    typer.echo("Top negative contributors:")
+    typer.echo("Lowers the score most:")
     for f, v in ex.top_negative:
         typer.echo(f"  - {f}: {v:.4f}")
 
