@@ -1,4 +1,5 @@
 import json
+import shutil
 from pathlib import Path
 
 import typer
@@ -8,7 +9,7 @@ from tensile.paths import TEST, TRAIN, artifact_paths
 from tensile.pipeline import build_snapshot, read_snapshot_meta, shift_date
 from tensile.risk.evaluate import evaluate
 from tensile.risk.explain import explain_file
-from tensile.risk.models import DEFAULT_MODEL, MODEL_NAMES
+from tensile.risk.models import DEFAULT_MODEL, MODEL_NAMES, parse_model_spec
 from tensile.risk.report import rank_files
 from tensile.risk.report_md import write_report_md
 from tensile.risk.train import LABEL_COL, save_model, train_model
@@ -17,7 +18,7 @@ app = typer.Typer(help="TENSILE: Graph-based risk analysis for large C codebases
 
 # Bump when a change makes previously cached artifacts incompatible
 # (new feature columns, different label window, cache layout, etc.).
-PIPELINE_VERSION = 4
+PIPELINE_VERSION = 5
 
 
 def _cache_mismatch(run_meta_path: Path, run_params: dict) -> str | None:
@@ -53,6 +54,25 @@ def _resolve_train_asof(asof: str, horizon_days: int, train_asof: str) -> str:
             f"--asof {asof}. Use --train-asof {shift_date(asof, -horizon_days)} or earlier."
         )
     return train_asof
+
+
+MODEL_HELP = (
+    "Model spec LEARNER[@POOL][:+cols | :-prefixes], learners "
+    + ", ".join(MODEL_NAMES)
+    + f" (default {DEFAULT_MODEL})"
+)
+
+
+def _model_spec(model: str):
+    try:
+        return parse_model_spec(model)
+    except ValueError as e:
+        raise typer.BadParameter(str(e)) from e
+
+
+def _pool_names(pool: int) -> list[str]:
+    """Snapshot folders for a pooled model: train, train2, train3, ..."""
+    return [TRAIN] + [f"{TRAIN}{i}" for i in range(2, pool + 1)]
 
 
 def _repo_root(repo: str) -> Path:
@@ -97,17 +117,24 @@ def snapshot(
 
 @app.command()
 def train(
-    snapshot: str = typer.Option(TRAIN, help="Snapshot to train on"),
-    model: str = typer.Option(DEFAULT_MODEL, help=f"One of: {', '.join(MODEL_NAMES)}"),
+    snapshot: list[str] = typer.Option(  # noqa: B008
+        [], help="Snapshot(s) to train on, newest first (default: train, train2, ... per pool)"
+    ),
+    model: str = typer.Option(DEFAULT_MODEL, help=MODEL_HELP),
 ):
-    """Train the risk model on a snapshot's labeled dataset."""
+    """Train the risk model on one or more snapshots' labeled datasets."""
     ap = artifact_paths(Path.cwd())
-    sp = ap.snapshot(snapshot)
-    if not sp.dataset_labeled_csv.exists():
-        typer.echo(f"Error: {sp.dataset_labeled_csv} not found. Run `tensile snapshot` first.")
-        raise typer.Exit(code=2)
+    spec = _model_spec(model)
+    names = snapshot or [
+        n for n in _pool_names(spec.pool) if ap.snapshot(n).dataset_labeled_csv.exists()
+    ]
+    paths = [ap.snapshot(n).dataset_labeled_csv for n in names]
+    for p in paths:
+        if not p.exists():
+            typer.echo(f"Error: {p} not found. Run `tensile snapshot` or `tensile analyze` first.")
+            raise typer.Exit(code=2)
     try:
-        tr = train_model(sp.dataset_labeled_csv, model)
+        tr = train_model(paths, model)
     except ValueError as e:
         typer.echo(f"Error: {e}")
         raise typer.Exit(code=2) from e
@@ -276,19 +303,21 @@ def analyze(
     out_md: bool = typer.Option(True, help="Write report.md"),
     force: bool = typer.Option(False, help="Recompute all artifacts"),
     half_life_days: float = typer.Option(30.0, help="Half-life for git recency features"),
-    model: str = typer.Option(DEFAULT_MODEL, help=f"One of: {', '.join(MODEL_NAMES)}"),
+    model: str = typer.Option(DEFAULT_MODEL, help=MODEL_HELP),
+    pool_step_days: int = typer.Option(90, help="Days between pooled training snapshots"),
 ):
     """
-    Train on an earlier snapshot, then rank and evaluate files at --asof.
+    Train on earlier snapshots, then rank and evaluate files at --asof.
 
     The model never sees the test period: it is trained on features at
-    --train-asof labeled by fixes up to --asof, then scored on features at
-    --asof labeled by fixes in the following --horizon-days.
+    --train-asof (and, for a pooled model, at earlier dates every
+    --pool-step-days) labeled by fixes up to --asof at the latest, then scored
+    on features at --asof labeled by fixes in the following --horizon-days.
     """
-    if model not in MODEL_NAMES:
-        raise typer.BadParameter(f"--model must be one of: {', '.join(MODEL_NAMES)}")
+    spec = _model_spec(model)
     repo_root = _repo_root(repo)
     train_asof = _resolve_train_asof(asof, horizon_days, train_asof)
+    train_days = [shift_date(train_asof, -i * pool_step_days) for i in range(spec.pool)]
     ap = artifact_paths(Path.cwd())
 
     run_params = {
@@ -298,6 +327,7 @@ def analyze(
         "horizon_days": horizon_days,
         "half_life_days": half_life_days,
         "model": model,
+        "pool_step_days": pool_step_days,
         "pipeline_version": PIPELINE_VERSION,
     }
     if not force:
@@ -310,11 +340,14 @@ def analyze(
         # mixed artifacts that look like they belong to the previous settings.
         ap.run_meta_json.unlink(missing_ok=True)
 
-    typer.echo(f"Train snapshot: {train_asof}, labels ({train_asof}, {asof}]")
+    for day in train_days:
+        typer.echo(f"Train snapshot: {day}, labels ({day}, {shift_date(day, horizon_days)}]")
     typer.echo(f"Test snapshot:  {asof}, labels ({asof}, {shift_date(asof, horizon_days)}]")
 
     repo_log = None
-    for name, day in ((TRAIN, train_asof), (TEST, asof)):
+    pool_names = _pool_names(spec.pool)
+    built: list[str] = []
+    for name, day in [*zip(pool_names, train_days, strict=True), (TEST, asof)]:
         sp = ap.snapshot(name)
         if force or not (sp.meta_json.exists() and sp.dataset_labeled_csv.exists()):
             try:
@@ -325,13 +358,20 @@ def analyze(
                     repo_root, day, horizon_days, half_life_days, sp, typer.echo, repo_log
                 )
             except (ValueError, RuntimeError) as e:
+                if name in pool_names[1:] and isinstance(e, ValueError):
+                    # An older pooled snapshot the repo is too young for: use fewer.
+                    typer.echo(f"Skipping pooled training snapshot {day}: {e}")
+                    shutil.rmtree(sp.dir, ignore_errors=True)
+                    continue
                 typer.echo(f"Error: {e}")
                 raise typer.Exit(code=2) from e
         else:
             typer.echo(f"Using cached {name} snapshot: {sp.dir}")
+        built.append(name)
+    train_names = [n for n in pool_names if n in built]
 
     if force or not ap.model_path.exists():
-        train(snapshot=TRAIN, model=model)
+        train(snapshot=train_names, model=model)
     else:
         typer.echo(f"Using cached model: {ap.model_path}")
 

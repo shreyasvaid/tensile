@@ -123,3 +123,26 @@ def test_export_json_shape(project: Path, tmp_path: Path) -> None:
     assert by_id["a.c"]["bug"] == 1
     assert set(by_id["a.c"]) == {"id", "risk", "bug", "loc", "commits", "why"}
     assert ["a.c", "util.h"] in d["edges"]
+
+
+def test_default_model_pools_snapshots_and_skips_graph_and_code(project: Path) -> None:
+    import joblib
+
+    args = ["analyze", str(project), "--asof", ASOF, "--horizon-days", HORIZON]
+    res = runner.invoke(app, [*args, "--pool-step-days", "20"])
+    assert res.exit_code == 0, res.output
+    cache = Path("data/cache")
+    # Pooled snapshots 20 and 40 days before the first training date.
+    assert json.loads((cache / "train2/snapshot.json").read_text())["asof"] == "2024-12-12"
+    assert (cache / "train3").exists() is False  # 2024-11-22 predates the repo
+    assert "Skipping pooled training snapshot 2024-11-22" in res.output
+    bundle = joblib.load(cache / "model.joblib")
+    assert bundle["name"] == "logreg_log@3:-g_,c_"
+    assert bundle["feature_cols"] and all(c.startswith("h_") for c in bundle["feature_cols"])
+
+
+def test_model_option_rejects_unknown_learner(project: Path) -> None:
+    args = ["analyze", str(project), "--asof", ASOF, "--model", "svm"]
+    res = runner.invoke(app, args)
+    assert res.exit_code != 0
+    assert "Unknown model" in res.output

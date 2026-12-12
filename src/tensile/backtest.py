@@ -45,7 +45,7 @@ from tensile.history.gitlog import RepoLog
 from tensile.history.labels import effective_horizon_days, latest_commit_time
 from tensile.paths import SnapshotPaths
 from tensile.pipeline import build_snapshot, read_snapshot_meta, shift_date
-from tensile.risk.models import MODEL_NAMES
+from tensile.risk.models import Spec, parse_model_spec
 from tensile.risk.train import CHANGED_COL, LABEL_COL, feature_columns, fit_model
 
 RAW_BASELINES = {"recent_churn": "h_recent_churn", "loc": "c_loc", "pagerank": "g_pagerank"}
@@ -69,47 +69,9 @@ COMPARE_METRICS = ("roc_auc", "auc_given_change", "p@20")
 BACKTEST_VERSION = 2
 
 
-@dataclass(frozen=True)
-class Spec:
-    text: str
-    learner: str | None  # None for a raw baseline
-    pool: int = 1
-    keep: tuple[str, ...] = ()
-    drop_prefixes: tuple[str, ...] = ()
-
-    @property
-    def baseline_of(self) -> str | None:
-        """For a learned scorer, its churn-and-size twin (same learner and pool)."""
-        if self.learner is None or self.keep:
-            return None
-        return f"{self.learner}{'' if self.pool == 1 else f'@{self.pool}'}:+h_recent_churn,c_loc"
-
-    def columns(self, available: list[str]) -> list[str]:
-        if self.keep:
-            return [c for c in self.keep if c in available]
-        return [c for c in available if not c.startswith(self.drop_prefixes or ("\0",))]
-
-
 def parse_spec(text: str) -> Spec:
-    if text in RAW_BASELINES:
-        return Spec(text, None)
-    head, _, feats = text.partition(":")
-    learner, _, pool = head.partition("@")
-    if learner not in MODEL_NAMES:
-        raise ValueError(
-            f"Unknown scorer {text!r}: learner must be one of {', '.join(MODEL_NAMES)}"
-        )
-    if pool and not (pool.isdigit() and int(pool) >= 1):
-        raise ValueError(f"Bad pool size in {text!r}")
-    keep: tuple[str, ...] = ()
-    drop: tuple[str, ...] = ()
-    if feats.startswith("+"):
-        keep = tuple(f for f in feats[1:].split(",") if f)
-    elif feats.startswith("-"):
-        drop = tuple(f for f in feats[1:].split(",") if f)
-    elif feats:
-        raise ValueError(f"Features in {text!r} must start with + (keep) or - (drop)")
-    return Spec(text, learner, int(pool or 1), keep, drop)
+    """A raw baseline name, or a learned spec (see tensile.risk.models.parse_model_spec)."""
+    return Spec(text, None) if text in RAW_BASELINES else parse_model_spec(text)
 
 
 def window_dates(start: str, end: str, step_days: int) -> list[str]:

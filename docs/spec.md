@@ -118,6 +118,13 @@ Out-of-time, for test date `T` and horizon `Δ`:
   `T_train`, labels from `(T_train, T_train + Δ]`, which ends by `T`
 - **Test snapshot** at `T`: features at `T`, labels from `(T, T + Δ]`
 
+A model is named by a spec, `LEARNER[@POOL][:+cols | :-prefixes]`: the
+learner (`logreg`, `logreg_log`, `hgb`), how many training snapshots to
+stack (`T − Δ`, then every 90 days earlier, each with labels ending by `T`),
+and which features to keep or drop. The default, `logreg_log@3:-g_,c_`, was
+chosen on the backtest's 2023-06 to 2024-06 windows and confirmed on later
+ones; repos too young for three training snapshots use as many as exist.
+
 A backtest (`tensile backtest`) repeats this at many test dates. Each window
 reports ROC-AUC and Precision@K for the model and every baseline, plus a
 learned baseline (the same model given only recent churn and LOC), with 95%
