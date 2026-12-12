@@ -34,3 +34,7 @@ models/
 # Editor
 .vscode/
 .idea/
+
+# Backtest working files (snapshots, logs); published results live in docs/results/
+data/backtest/
+!docs/results/*.json

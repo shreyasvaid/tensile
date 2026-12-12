@@ -337,5 +337,61 @@ def analyze(
     report(top=top, out_md=out_md, quiet=True)
 
 
+@app.command()
+def backtest(
+    repo: str,
+    start: str = typer.Option(..., help="First test date YYYY-MM-DD"),
+    end: str = typer.Option(..., help="Last test date YYYY-MM-DD (inclusive)"),
+    step_days: int = typer.Option(90, help="Days between test dates"),
+    horizon_days: int = typer.Option(180, help="Label horizon in days"),
+    half_life_days: float = typer.Option(30.0, help="Half-life for git recency features"),
+    name: str = typer.Option("", help="Display name and output folder (default: repo folder name)"),
+    out_dir: str = typer.Option("data/backtest", help="Parent folder for results"),
+    n_boot: int = typer.Option(1000, help="Bootstrap resamples for confidence intervals"),
+):
+    """
+    Repeat the held-out evaluation at many test dates and compare the model with
+    baselines, with bootstrap confidence intervals.
+    """
+    from tensile.backtest import backtest_markdown, run_backtest, window_dates
+
+    repo_root = _repo_root(repo)
+    name = name or repo_root.name
+    dest = Path(out_dir) / name
+    dates = window_dates(start, end, step_days)
+    typer.echo(f"{name}: {len(dates)} test dates from {dates[0]} to {dates[-1]}")
+    try:
+        res = run_backtest(
+            repo_root, dates, horizon_days, half_life_days, dest, n_boot=n_boot, log=typer.echo
+        )
+    except (ValueError, RuntimeError) as e:
+        typer.echo(f"Error: {e}")
+        raise typer.Exit(code=2) from e
+    md = backtest_markdown(res, name)
+    (dest / "backtest.md").write_text(md, encoding="utf-8")
+    typer.echo("")
+    typer.echo(md)
+    typer.echo(f"Wrote {dest / 'backtest.json'} and {dest / 'backtest.md'}")
+
+
+@app.command("backtest-summary")
+def backtest_summary(
+    results: list[str] = typer.Argument(..., help="backtest.json files"),  # noqa: B008
+    out: str = typer.Option("", help="Also write the table to this Markdown file"),
+):
+    """Combine several repos' backtests into one comparison table."""
+    from tensile.backtest import summary_markdown
+
+    loaded = []
+    for r in results:
+        p = Path(r)
+        loaded.append((p.parent.name, json.loads(p.read_text(encoding="utf-8"))))
+    md = summary_markdown(loaded)
+    typer.echo(md)
+    if out:
+        Path(out).write_text(md, encoding="utf-8")
+        typer.echo(f"Wrote {out}")
+
+
 if __name__ == "__main__":
     app()
