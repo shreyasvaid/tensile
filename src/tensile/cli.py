@@ -350,51 +350,78 @@ def backtest(
     repo: str,
     start: str = typer.Option(..., help="First test date YYYY-MM-DD"),
     end: str = typer.Option(..., help="Last test date YYYY-MM-DD (inclusive)"),
-    step_days: int = typer.Option(90, help="Days between test dates"),
+    step_days: int = typer.Option(90, help="Days between test dates (and pooled snapshots)"),
     horizon_days: int = typer.Option(180, help="Label horizon in days"),
     half_life_days: float = typer.Option(30.0, help="Half-life for git recency features"),
+    scorer: list[str] = typer.Option(  # noqa: B008
+        [], help="Scorer spec, repeatable (default: every learner, pooled or not, and baselines)"
+    ),
+    compare_to: list[str] = typer.Option(  # noqa: B008
+        [], help="Baseline spec to compare learners with, repeatable"
+    ),
+    select_until: str = typer.Option(
+        "", help="Last test date used for choosing scorers; later windows confirm"
+    ),
     name: str = typer.Option("", help="Display name and output folder (default: repo folder name)"),
     out_dir: str = typer.Option("data/backtest", help="Parent folder for results"),
     n_boot: int = typer.Option(1000, help="Bootstrap resamples for confidence intervals"),
 ):
     """
-    Repeat the held-out evaluation at many test dates and compare the model with
-    baselines, with bootstrap confidence intervals.
+    Repeat the held-out evaluation at many test dates and compare learners with
+    baselines, with bootstrap confidence intervals. See tensile.backtest for
+    the scorer spec syntax (e.g. hgb@3, logreg_log:-g_, logreg:+h_recent_churn,c_loc).
     """
-    from tensile.backtest import backtest_markdown, run_backtest, window_dates
+    from tensile.backtest import backtest_markdown, parse_spec, run_backtest, window_dates
 
     repo_root = _repo_root(repo)
+    try:
+        for s in [*scorer, *compare_to]:
+            parse_spec(s)
+    except ValueError as e:
+        raise typer.BadParameter(str(e)) from e
     name = name or repo_root.name
     dest = Path(out_dir) / name
     dates = window_dates(start, end, step_days)
     typer.echo(f"{name}: {len(dates)} test dates from {dates[0]} to {dates[-1]}")
     try:
         res = run_backtest(
-            repo_root, dates, horizon_days, half_life_days, dest, n_boot=n_boot, log=typer.echo
+            repo_root,
+            dates,
+            horizon_days,
+            half_life_days,
+            dest,
+            step_days=step_days,
+            scorers=scorer or None,
+            compare_to=compare_to or None,
+            select_until=select_until or None,
+            n_boot=n_boot,
+            log=typer.echo,
         )
     except (ValueError, RuntimeError) as e:
         typer.echo(f"Error: {e}")
         raise typer.Exit(code=2) from e
     md = backtest_markdown(res, name)
     (dest / "backtest.md").write_text(md, encoding="utf-8")
-    typer.echo("")
-    typer.echo(md)
     typer.echo(f"Wrote {dest / 'backtest.json'} and {dest / 'backtest.md'}")
 
 
 @app.command("backtest-summary")
 def backtest_summary(
     results: list[str] = typer.Argument(..., help="backtest.json files"),  # noqa: B008
-    out: str = typer.Option("", help="Also write the table to this Markdown file"),
+    scorer: list[str] = typer.Option(  # noqa: B008
+        [], help="Columns to show, repeatable (default: every scorer in the first file)"
+    ),
+    split: str = typer.Option("confirm", help="all, select or confirm windows"),
+    out: str = typer.Option("", help="Also write the tables to this Markdown file"),
 ):
-    """Combine several repos' backtests into one comparison table."""
+    """Combine several repos' backtests into one table per metric."""
     from tensile.backtest import summary_markdown
 
     loaded = []
     for r in results:
         p = Path(r)
         loaded.append((p.parent.name, json.loads(p.read_text(encoding="utf-8"))))
-    md = summary_markdown(loaded)
+    md = summary_markdown(loaded, scorer or loaded[0][1]["scorers"], split)
     typer.echo(md)
     if out:
         Path(out).write_text(md, encoding="utf-8")
