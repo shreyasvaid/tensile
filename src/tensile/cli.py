@@ -8,15 +8,16 @@ from tensile.paths import TEST, TRAIN, artifact_paths
 from tensile.pipeline import build_snapshot, read_snapshot_meta, shift_date
 from tensile.risk.evaluate import evaluate
 from tensile.risk.explain import explain_file
+from tensile.risk.models import DEFAULT_MODEL, MODEL_NAMES
 from tensile.risk.report import rank_files
 from tensile.risk.report_md import write_report_md
-from tensile.risk.train import LABEL_COL, save_model, train_logreg
+from tensile.risk.train import LABEL_COL, save_model, train_model
 
 app = typer.Typer(help="TENSILE: Graph-based risk analysis for large C codebases")
 
 # Bump when a change makes previously cached artifacts incompatible
 # (new feature columns, different label window, cache layout, etc.).
-PIPELINE_VERSION = 3
+PIPELINE_VERSION = 4
 
 
 def _cache_mismatch(run_meta_path: Path, run_params: dict) -> str | None:
@@ -95,7 +96,10 @@ def snapshot(
 
 
 @app.command()
-def train(snapshot: str = typer.Option(TRAIN, help="Snapshot to train on")):
+def train(
+    snapshot: str = typer.Option(TRAIN, help="Snapshot to train on"),
+    model: str = typer.Option(DEFAULT_MODEL, help=f"One of: {', '.join(MODEL_NAMES)}"),
+):
     """Train the risk model on a snapshot's labeled dataset."""
     ap = artifact_paths(Path.cwd())
     sp = ap.snapshot(snapshot)
@@ -103,12 +107,12 @@ def train(snapshot: str = typer.Option(TRAIN, help="Snapshot to train on")):
         typer.echo(f"Error: {sp.dataset_labeled_csv} not found. Run `tensile snapshot` first.")
         raise typer.Exit(code=2)
     try:
-        tr = train_logreg(sp.dataset_labeled_csv)
+        tr = train_model(sp.dataset_labeled_csv, model)
     except ValueError as e:
         typer.echo(f"Error: {e}")
         raise typer.Exit(code=2) from e
-    save_model(ap.model_path, tr.model, tr.feature_cols)
-    typer.echo(f"Saved model: {ap.model_path} ({len(tr.feature_cols)} features)")
+    save_model(ap.model_path, tr)
+    typer.echo(f"Saved {tr.name} model: {ap.model_path} ({len(tr.feature_cols)} features)")
 
 
 @app.command()
@@ -272,6 +276,7 @@ def analyze(
     out_md: bool = typer.Option(True, help="Write report.md"),
     force: bool = typer.Option(False, help="Recompute all artifacts"),
     half_life_days: float = typer.Option(30.0, help="Half-life for git recency features"),
+    model: str = typer.Option(DEFAULT_MODEL, help=f"One of: {', '.join(MODEL_NAMES)}"),
 ):
     """
     Train on an earlier snapshot, then rank and evaluate files at --asof.
@@ -280,6 +285,8 @@ def analyze(
     --train-asof labeled by fixes up to --asof, then scored on features at
     --asof labeled by fixes in the following --horizon-days.
     """
+    if model not in MODEL_NAMES:
+        raise typer.BadParameter(f"--model must be one of: {', '.join(MODEL_NAMES)}")
     repo_root = _repo_root(repo)
     train_asof = _resolve_train_asof(asof, horizon_days, train_asof)
     ap = artifact_paths(Path.cwd())
@@ -290,6 +297,7 @@ def analyze(
         "train_asof": train_asof,
         "horizon_days": horizon_days,
         "half_life_days": half_life_days,
+        "model": model,
         "pipeline_version": PIPELINE_VERSION,
     }
     if not force:
@@ -323,7 +331,7 @@ def analyze(
             typer.echo(f"Using cached {name} snapshot: {sp.dir}")
 
     if force or not ap.model_path.exists():
-        train(snapshot=TRAIN)
+        train(snapshot=TRAIN, model=model)
     else:
         typer.echo(f"Using cached model: {ap.model_path}")
 

@@ -31,7 +31,7 @@ from tensile.history.gitlog import RepoLog
 from tensile.history.labels import effective_horizon_days, latest_commit_time
 from tensile.paths import SnapshotPaths
 from tensile.pipeline import build_snapshot, read_snapshot_meta, shift_date
-from tensile.risk.train import DROP_COLS, LABEL_COL, fit_logreg
+from tensile.risk.train import DROP_COLS, LABEL_COL, fit_model
 
 MODEL = "model"
 # Single-feature baselines rank by the raw feature. churn_loc is the same
@@ -88,7 +88,7 @@ def _score_window(train_csv: Path, test_csv: Path) -> tuple[np.ndarray, dict[str
     feature_cols = [c for c in train.columns if c not in DROP_COLS]
 
     def predict(cols: list[str]) -> np.ndarray:
-        model = fit_logreg(train, cols)
+        model = fit_model(train, cols)
         X = test.reindex(columns=cols, fill_value=0).astype(float).to_numpy()
         return model.predict_proba(X)[:, 1]
 
