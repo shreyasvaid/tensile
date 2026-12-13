@@ -11,7 +11,6 @@
 > - **The result:** the model chosen this way beats the original on all five repos it was confirmed on (+0.015 to +0.036 ROC-AUC), and its top 20 files are about 3–10× more likely than average to need a fix. It also found something less flattering: include-graph and code features *lower* accuracy everywhere, and a well-built churn + size model is about as accurate on average. [Full results](docs/results.md).
 > - **Evidence:** 5 repositories × 9 held-out windows, 19 scorers (six learners, their churn + size twins, raw baselines and a feature ablation); 53 tests, run in CI on every push.
 
-**Interactive view of one SQLite ranking (earlier model): https://shreyasvaid.com/projects/tensile**
 
 > Tensile measures relative risk for prioritizing review. It is not a bug finder, and a high score is not a verdict on anyone's code.
 
